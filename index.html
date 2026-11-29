@@ -3917,7 +3917,7 @@ html body #setup#setup.b2 .opt{--accent:#4b4b4b;--acc-rgb:75,75,75;--accimg:none
 #pxp{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;overflow:hidden;background:#150d0b url(art/px/brick.webp) center/120px repeat;image-rendering:pixelated}
 #pxp::before{content:"";position:absolute;inset:0;background:rgba(10,5,4,.55)}
 #pxp.on{display:flex}
-#pxp .st{position:relative;width:min(100vw,100dvh*485/1008);aspect-ratio:485/1008;background:url(art/px/bg.webp) center/100% 100% no-repeat;box-shadow:0 0 40px 20px rgba(0,0,0,.6)}
+#pxp .st{position:relative;width:min(100vw,100dvh*476/1000);aspect-ratio:476/1000;background:url(art/px/bg.webp) center/100% 100% no-repeat;box-shadow:0 0 40px 20px rgba(0,0,0,.6)}
 #pxp img{position:absolute;display:block;image-rendering:auto;-webkit-user-drag:none;user-select:none;pointer-events:none}
 #pxp button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pxp button img{position:static;width:100%;height:auto}
@@ -7623,7 +7623,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-474';   // à changer avec VERSION dans sw.js
+const APPV='lf-475';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
