@@ -4002,7 +4002,7 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!importa
 .dbnote{display:block;text-align:center;font-size:11px;opacity:.6;margin-top:4px;padding:0 10px}
 
 .dbspew{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font:400 24px/1 "Fun",sans-serif}
-.dbspew b{position:relative;width:13px;height:13px}.dbspew b::before,.dbspew b::after{content:"";position:absolute;left:50%;top:-1px;width:2.6px;height:15px;margin-left:-1.3px;border-radius:2px;background:#111;rotate:45deg}.dbspew b::after{rotate:-45deg}
+.dbspew b{position:relative;width:13px;height:13px}.dbspew b::before,.dbspew b::after{content:"";position:absolute;left:50%;top:-1px;width:2.8px;height:15px;margin-left:-1.4px;border-radius:2px;background:#1e9bff;rotate:45deg}.dbspew b::after{rotate:-45deg}
 
 </style>
 </head>
@@ -7646,7 +7646,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-479';   // à changer avec VERSION dans sw.js
+const APPV='lf-480';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7943,7 +7943,7 @@ function dbBoard(groups,opt){opt=opt||{};const ang=a=>(a-90)*Math.PI/180,P=(r,a)
     b+=`<path d="${seg(Z.bo,Z.s1,a1,a2)}" fill="${S}"/><path d="${seg(Z.s1,Z.t,a1,a2)}" fill="${RG}"/><path d="${seg(Z.t,Z.s2,a1,a2)}" fill="${S}"/><path d="${seg(Z.s2,Z.d,a1,a2)}" fill="${RG}"/>`;
     const [x,y]=P(185.5,i*18).split(' ');b+=`<text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" style="font:400 17px Fun,sans-serif!important" fill="#fff">${n}</text>`});
   b+=`<circle r="${Z.bo}" fill="#2f9e5b"/><circle r="${Z.bi}" fill="#d9453b"/><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8">${[Z.bo,Z.s1,Z.t,Z.s2,Z.d].map(r=>`<circle r="${r}"/>`).join('')}</g>`;
-  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>miss?`<path d="M${(x-2.6).toFixed(1)} ${(y-2.6).toFixed(1)}l5.2 5.2m0-5.2l-5.2 5.2" stroke="${g.c}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="${g.c}" stroke="#111" stroke-width=".6" opacity=".9"/>`).join('')+'</g>').join('');
+  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>miss?`<path d="M${(x-2.6).toFixed(1)} ${(y-2.6).toFixed(1)}l5.2 5.2m0-5.2l-5.2 5.2" stroke="#1e9bff" stroke-width="1.6" stroke-linecap="round"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="${g.c}" stroke="#111" stroke-width=".9"/>`).join('')+'</g>').join('');
   return`<svg class="dbsv" viewBox="-232 -232 464 464" aria-hidden="true">${b}${pts}</svg>`}
 function dbGroupsGame(r){const G={};(r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;const who=e[1]||P.name;const g=G[who]||(G[who]={name:who,c:pColor(who),pts:[],n:0,miss:0});
   const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});return Object.values(G).filter(g=>g.n)}
