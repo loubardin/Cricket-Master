@@ -4001,6 +4001,9 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!importa
 .dbleg button.off{opacity:.4}
 .dbnote{display:block;text-align:center;font-size:11px;opacity:.6;margin-top:4px;padding:0 10px}
 
+.dbspew{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font:400 24px/1 "Fun",sans-serif}
+.dbspew b{width:12px;height:12px;border-radius:50%;background:#9a9a9a;box-shadow:0 0 0 1.5px #111}
+
 </style>
 </head>
 <body>
@@ -7643,7 +7646,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-477';   // à changer avec VERSION dans sw.js
+const APPV='lf-478';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7936,20 +7939,21 @@ function dbBoard(groups,opt){opt=opt||{};const ang=a=>(a-90)*Math.PI/180,P=(r,a)
     b+=`<path d="${seg(16,99,a1,a2)}" fill="${S}"/><path d="${seg(99,107,a1,a2)}" fill="${RG}"/><path d="${seg(107,162,a1,a2)}" fill="${S}"/><path d="${seg(162,170,a1,a2)}" fill="${RG}"/>`;
     const [x,y]=P(184,i*18).split(' ');b+=`<text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" style="font:400 17px Fun,sans-serif!important" fill="#fff">${n}</text>`});
   b+=`<circle r="16" fill="#2f9e5b"/><circle r="6.4" fill="#d9453b"/><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8">${[16,99,107,162,170].map(r=>`<circle r="${r}"/>`).join('')}</g>`;
-  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${miss?3.6:4.6}" fill="${miss?'#9a9a9a':g.c}" stroke="#111" stroke-width="1.2" opacity="${miss?.55:.85}"/>`).join('')+'</g>').join('');
+  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${miss?2.2:2.9}" fill="${miss?'#9a9a9a':g.c}" stroke="#111" stroke-width=".8" opacity="${miss?.6:.88}"/>`).join('')+'</g>').join('');
   return`<svg class="dbsv" viewBox="-200 -200 400 400" aria-hidden="true">${b}${pts}</svg>`}
 function dbGroupsGame(r){const G={};(r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;const who=e[1]||P.name;const g=G[who]||(G[who]={name:who,c:pColor(who),pts:[],n:0,miss:0});
   (e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});return Object.values(G).filter(g=>g.n)}
-function dbGroupsPlayer(name){const g={name,c:pColor(name),pts:[],n:0,miss:0};
-  HIST.forEach(r=>(r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;if(e[1]?e[1]!==name:!pers(P).includes(name))return;
+function dbGroupsPlayer(name,game){const g={name,c:pColor(name),pts:[],n:0,miss:0};
+  HIST.forEach(r=>(game&&r.game!==game?[]:r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;if(e[1]?e[1]!==name:!pers(P).includes(name))return;
     (e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})}));return g.n?[g]:[]}
 function dbSection(groups,title){if(!groups.length)return'';const tot=groups.reduce((a,g)=>a+g.n,0);
   return`<div class="dbmap"><h3 class="prs">${title} <i>${tot} fléchette${tot>1?'s':''}</i></h3>${dbBoard(groups)}`
-   +(groups.length>1?`<div class="dbleg">${groups.map((g,k)=>`<button data-dbk="${k}" style="--pc:${g.c}"><b></b>${esc(g.name)}<i>${g.n}</i></button>`).join('')}</div>`:'')
-   +`<small class="dbnote">Simples, doubles et triples sont dans la bonne zone ; la position exacte dans la zone est simulée. En gris : hors cible.</small></div>`}
+   +`<div class="dbspew"><b></b>Spew ×${groups.reduce((a,g)=>a+g.miss,0)}</div>`
+   +(groups.length>1?`<div class="dbleg">${groups.map((g,k)=>`<button data-dbk="${k}" style="--pc:${g.c}"><b></b>${esc(g.name)}<i>${g.n} · spew ×${g.miss}</i></button>`).join('')}</div>`:'')
+   +`<small class="dbnote">Position simulée dans la bonne zone (simple, double, triple).</small></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dbleg button');if(!b)return;e.stopPropagation();haptic();SFX.tick();const w=b.closest('.dbmap');
   b.classList.toggle('off');const g=w.querySelector(`.dbg[data-k="${b.dataset.dbk}"]`);if(g)g.style.display=b.classList.contains('off')?'none':''});
-{const _hv=hgView;hgView=function(r){let h=_hv.apply(this,arguments);try{h+=dbSection(dbGroupsGame(r),'Carte des lancers')}catch(x){}return h}}
+{const _hv=hgView;hgView=function(r){let h=_hv.apply(this,arguments);try{if(r.game==='cricket'||r.game==='x01')h+=dbSection(dbGroupsGame(r),'Carte des lancers')}catch(x){}return h}}
 function hgOpen(id,host){HGID=id;const r=HIST.find(x=>x.id==id);if(!r)return;let o=$('hgd');if(!o){o=el('div','');o.id='hgd';
     o.addEventListener('input',e=>{const t=e.target;if(!t.matches('.stset input'))return;const v=+t.value,G=STL.hg=STL.hg||{};t.previousElementSibling.textContent=v+' %';
       if(t.dataset.gv){G[t.dataset.gv]=v;hgApply(o)}else{const k=t.dataset.gf;(G.fs=G.fs||{})[k]=v;o.querySelectorAll(k==='_n'?'.stt td.sn':'.stt td[data-cn]').forEach(x=>{if(k==='_n'||x.dataset.cn===k)x.style.setProperty('--fz',v/100)})}
@@ -8043,7 +8047,7 @@ function pgHist(n){const team=n.includes(' & '),L=HIST.filter(r=>r.p&&(team?r.p.
     const opp=r.p.filter((_,j)=>j!==i).map(q=>q.name).join(', ');
     return`<button class="prg${win?' w':''}" data-hg="${r.id}"><span class="prg1"><b>${GNAME[r.game]||r.game}</b><i>${fdate(r.date)}</i></span><span class="prg2">${win?'🏆 Victoire':r.w>=0?'Défaite':'—'}${k?` · ${k}`:''}</span><small>contre ${esc(opp)}${x.members&&!team?` · avec ${esc(x.members.filter(m=>m!==n).join(', '))}`:''}</small></button>`};
   const fv=team?'':(()=>{const F=favOf(n);if(!F.tot)return'';return`<h3 class="prs">Numéros préférés <i>${F.tot} touches</i></h3><div class="prfv">${F.L.slice(0,3).map((c,i)=>`<div class="${i?'':'top'}"><span>${i?'☆':'★'}</span><b>${nbName(c.n)}</b><em>${Math.round(c.h*100/F.tot)} %</em><small>${c.t?c.t+' triple'+(c.t>1?'s':''):'&nbsp;'}</small></div>`).join('')}</div>`})();
-  const dbm=team?'':dbSection(dbGroupsPlayer(n),'Carte des lancers');
+  const dbm=team?'':dbSection(dbGroupsPlayer(n,'cricket'),'Carte des lancers · Cricket')+dbSection(dbGroupsPlayer(n,'x01'),'Carte des lancers · 501');
   return fv+dbm+`<h3 class="prs">Historique des parties <i>${L.length}</i></h3><div class="prgl">${L.slice(0,PGN).map(row).join('')}</div>${L.length>PGN?`<button class="prmore" data-more>Voir ${Math.min(20,L.length-PGN)} de plus</button>`:''}`}
 function allPeople(){const S0=new Set(ROSTER.map(r=>r.name).filter(Boolean)),F=new Set(S.forgot||[]);HIST.forEach(r=>r.p&&rPeople(r).forEach(n=>{if(!isBot(n)&&!F.has(n))S0.add(n)}));return[...S0]}
 /* ---------- son de victoire de chaque joueur (musiques du banc de sons, fichier vic.js chargé à la demande) ---------- */
