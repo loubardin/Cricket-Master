@@ -3982,6 +3982,15 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp :is(.ttl,.ask) span{font-family:"Fun",sans-se
 html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!important}html body #pxp#pxp#pxp#pxp#pxp#pxp .ask span{font-size:min(6.2vw,3dvh)!important}
 #pxp .ttl{width:58%!important}
 
+/* lf-476 : numéro préféré */
+.fcbs .fcfav span{font-weight:600}.fcbs .fcfav span b{font-family:"Fun",sans-serif;font-weight:400;font-size:1.25em;color:var(--pc,#111);-webkit-text-stroke:.6px #111;paint-order:stroke fill;margin-left:2px}
+#stats small{font-size:.75em;opacity:.65}
+
+#prof .prfv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 18px}
+#prof .prfv>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px 9px;border-radius:18px;background:var(--m-cell,#fff);box-shadow:inset 0 0 0 2.5px #111}
+#prof .prfv>div.top{background:var(--pc0,#ffd23f)}
+#prof .prfv span{font-size:15px;line-height:1}#prof .prfv b{font:400 30px/1.05 "Fun",sans-serif}#prof .prfv em{font-style:normal;font-weight:750;font-size:13px}#prof .prfv small{font-size:11px;opacity:.7}
+
 </style>
 </head>
 <body>
@@ -5178,7 +5187,8 @@ function renderStats(sel){
     ['Fléchettes lancées',p=>p.darts],
     ['MPR',p=>fr(mpr(p))],
     ['Spews',p=>p.spews],
-    ['Triple spews',p=>p.triple]
+    ['Triple spews',p=>p.triple],
+    ['N° préféré',p=>{const i=P.indexOf(p),F=favNums((G.log||[]).filter(e=>e[0]===i).flatMap(e=>e[2]||[]));const c=F.L[0];return c?'★ '+nbName(c.n)+' <small>×'+c.h+'</small>':'–'}]
   ];
   const scs=P.map(p=>p.score),lead=G.winner!==null?G.winner:leader(scs),last=lead<0?-1:loser(scs);
   const badge=i=>i===lead?(G.winner!==null?' 🏆':' 👑'):(i===last&&P.length>1?' 🥶':'');
@@ -7623,7 +7633,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-475';   // à changer avec VERSION dans sw.js
+const APPV='lf-476';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7991,7 +8001,8 @@ function pgHist(n){const team=n.includes(' & '),L=HIST.filter(r=>r.p&&(team?r.p.
     const k=r.game==='cricket'&&y.darts?'MPR '+fr(y.hits*3/y.darts):r.game==='x01'&&y.darts?'moy. '+String(Math.round(y.pts*30/y.darts)/10).replace('.',','):r.game==='killer'&&x.lives!=null?x.lives+' ♥':'';
     const opp=r.p.filter((_,j)=>j!==i).map(q=>q.name).join(', ');
     return`<button class="prg${win?' w':''}" data-hg="${r.id}"><span class="prg1"><b>${GNAME[r.game]||r.game}</b><i>${fdate(r.date)}</i></span><span class="prg2">${win?'🏆 Victoire':r.w>=0?'Défaite':'—'}${k?` · ${k}`:''}</span><small>contre ${esc(opp)}${x.members&&!team?` · avec ${esc(x.members.filter(m=>m!==n).join(', '))}`:''}</small></button>`};
-  return`<h3 class="prs">Historique des parties <i>${L.length}</i></h3><div class="prgl">${L.slice(0,PGN).map(row).join('')}</div>${L.length>PGN?`<button class="prmore" data-more>Voir ${Math.min(20,L.length-PGN)} de plus</button>`:''}`}
+  const fv=team?'':(()=>{const F=favOf(n);if(!F.tot)return'';return`<h3 class="prs">Numéros préférés <i>${F.tot} touches</i></h3><div class="prfv">${F.L.slice(0,3).map((c,i)=>`<div class="${i?'':'top'}"><span>${i?'☆':'★'}</span><b>${nbName(c.n)}</b><em>${Math.round(c.h*100/F.tot)} %</em><small>${c.t?c.t+' triple'+(c.t>1?'s':''):'&nbsp;'}</small></div>`).join('')}</div>`})();
+  return fv+`<h3 class="prs">Historique des parties <i>${L.length}</i></h3><div class="prgl">${L.slice(0,PGN).map(row).join('')}</div>${L.length>PGN?`<button class="prmore" data-more>Voir ${Math.min(20,L.length-PGN)} de plus</button>`:''}`}
 function allPeople(){const S0=new Set(ROSTER.map(r=>r.name).filter(Boolean)),F=new Set(S.forgot||[]);HIST.forEach(r=>r.p&&rPeople(r).forEach(n=>{if(!isBot(n)&&!F.has(n))S0.add(n)}));return[...S0]}
 /* ---------- son de victoire de chaque joueur (musiques du banc de sons, fichier vic.js chargé à la demande) ---------- */
 let VSND={};try{VSND=JSON.parse(localStorage.getItem('darts.vicsnd')||'{}')||{}}catch(e){}
@@ -8029,7 +8040,7 @@ function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','o
     STG.forEach(g=>{const a=stAgg(g,false).E.find(x=>x.name===n);if(!a||!a.g)return;const key={cricket:['MPR moyen',a.d?fr(a.h*3/a.d):'–'],x01:['Moyenne',a.xd?fr(a.xp*3/a.xd):'–'],killer:['Vies prises',a.k],clock:['Réussite',a.d?Math.round(a.h*100/a.d)+' %':'–'],shanghai:['Record',a.best||'–'],halveit:['Record',a.best||'–']}[g]||['',''];
       rows.push(`<tr><td class="sn">${GNAME[g]}</td><td>${a.g}</td><td>${a.wins}</td><td>${Math.round(a.wins*100/a.g)} %</td><td class="pk">${key[0]?`<b>${key[1]}</b><small>${key[0]}</small>`:''}</td></tr>`)});
     const ck=stAgg('cricket',false).E.find(x=>x.name===n)||{},xo=stAgg('x01',false).E.find(x=>x.name===n)||{};let str=0;STG.forEach(g=>{const a=stAgg(g,false).E.find(x=>x.name===n);if(a)str=Math.max(str,a.str||0)});
-    let rec=[['Meilleur MPR (Cricket)',ck.top?fr(ck.top):'–'],['Meilleur tour (Cricket)',ck.turn?ck.turn+' marques':'–'],['Meilleur finish (501)',xo.co||'–'],['180 (501)',xo.n180||0],['Plus longue série de victoires',str||'–']];
+    let rec=[['Meilleur MPR (Cricket)',ck.top?fr(ck.top):'–'],['Meilleur tour (Cricket)',ck.turn?ck.turn+' marques':'–'],['Meilleur finish (501)',xo.co||'–'],['180 (501)',xo.n180||0],['Plus longue série de victoires',str||'–']];{const F=favOf(n),c=F.L[0];if(c)rec.unshift(['Numéro préféré','★ '+nbName(c.n)+' · '+Math.round(c.h*100/F.tot)+' %'])}
     const OF=window.syOfficial&&syOfficial(n);if(OF){T=OF.T;rows.length=0;rows.push(...OF.rows);rec=OF.rec}   /* ami relié : bilan officiel publié par son téléphone */
     o.innerHTML=`<div class="ovh"><button class="prb" data-back>‹ Profils</button><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="prh"><b style="--pc:${pColor(n)}"></b><h2>${esc(n)}</h2>${isBot(n)?'':'<button class="prc" data-pc aria-label="Couleur et nom">🎨</button>'}</div>${window.syTag?syTag(n):''}
@@ -8162,6 +8173,13 @@ function fcHtml(n){const D=fcData(n),t=fcTier(D),T=trAll()[n]||{},tro=TROPH.filt
   </div></div><button class="fcsh" data-fcshare>Partager la carte</button></div>`}
 
 /* dos de la carte : les records du joueur, rangés par jeu (seulement les jeux joués) */
+/* lf-476 : numéro préféré — le numéro le plus touché (fléchettes), avec ses triples */
+const nbName=n=>n===25||n===50?'Bulle':String(n);
+function favNums(rows){const C={};let tot=0;rows.forEach(q=>{const n=+q[0],m=+q[1]||1;if(!(n>0))return;const k=n===50?25:n;const c=C[k]||(C[k]={n:k,h:0,t:0});c.h++;tot++;if(m===3)c.t++});
+  return{tot,L:Object.values(C).sort((a,b)=>b.h-a.h||b.t-a.t)}}
+function favOf(name){const R=[];HIST.forEach(r=>(r.log||[]).forEach(e=>{const P=r.p&&r.p[e[0]];if(!P)return;if(e[1]?e[1]!==name:!pers(P).includes(name))return;(e[2]||[]).forEach(q=>R.push(q))}));return favNums(R)}
+function favBlock(name){const F=favOf(name);if(!F.tot)return'';
+  return`<p>Numéros préférés</p>`+F.L.slice(0,3).map((c,i)=>`<div class="fcfav"><span>${['★','☆','☆'][i]} <b>${nbName(c.n)}</b></span><b>${Math.round(c.h*100/F.tot)} % des touches${c.t?` · ${c.t} triple${c.t>1?'s':''}`:''}</b></div>`).join('')}
 function fcRecs(n){const out=[],nb=v=>v||v===0?v:null;let str=0;
   const L={cricket:a=>[['Parties',a.g+' · '+Math.round(a.wins*100/a.g)+' % vict.'],['MPR moyen',a.d?fr(a.h*3/a.d):null],['Meilleur MPR',a.top?fr(a.top):null],['Meilleur tour',a.turn?a.turn+' marques':null],['Victoire la + rapide',a.fast?a.fast+' tours':null]],
     x01:a=>[['Parties',a.g+' · '+Math.round(a.wins*100/a.g)+' % vict.'],['Moyenne',a.xd?fr(a.xp*3/a.xd):null],['Meilleur finish',nb(a.co)||null],['Meilleure volée',a.vol||null],['180',a.n180||null],['Manche la + courte',a.leg?a.leg+' fléchettes':null]],
@@ -8172,6 +8190,7 @@ function fcRecs(n){const out=[],nb=v=>v||v===0?v:null;let str=0;
   STG.forEach(g=>{const a=stAgg(g,false).E.find(x=>x.name===n);if(!a||!a.g)return;str=Math.max(str,a.str||0);const R=(L[g]||(()=>[]))(a).filter(x=>x[1]!==null&&x[1]!==undefined);
     out.push(`<p>${GNAME[g]||g}</p>`+R.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join(''))});
   if(str>1)out.unshift(`<div class="fcst"><span>Plus longue série de victoires</span><b>${str}</b></div>`);
+  {const fb=favBlock(n);if(fb)out.unshift(fb)}
   return out.join('')||'<em>Pas encore de partie</em>'}
 
 /* dos de la carte : chaque note du recto expliquée par la vraie stat du joueur et le barème */
