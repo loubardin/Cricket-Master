@@ -3913,6 +3913,63 @@ html body #setup#setup.b2 .grp:has(.sect.s2)>.sect,html body #setup#setup.b2 .gr
 html body #setup#setup #go :is(em,.ga){font-size:calc(var(--u)*2.55)!important}
 /* lf-425 : dans les options, la couleur de l'appli devient le gris foncé — plus aucun orange pendant les clics et animations */
 html body #setup#setup.b2 .opt{--accent:#4b4b4b;--acc-rgb:75,75,75;--accimg:none}
+/* lf-473 : choix du jeu en pixel art (planche « bar à fléchettes ») — page à part, au-dessus du menu */
+#pxp{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;overflow:hidden;background:#150d0b url(art/px/brick.webp) center/120px repeat;image-rendering:pixelated}
+#pxp::before{content:"";position:absolute;inset:0;background:rgba(10,5,4,.55)}
+#pxp.on{display:flex}
+#pxp .st{position:relative;width:min(100vw,100dvh*485/1008);aspect-ratio:485/1008;background:url(art/px/bg.webp) center/100% 100% no-repeat;box-shadow:0 0 40px 20px rgba(0,0,0,.6)}
+#pxp img{position:absolute;display:block;image-rendering:auto;-webkit-user-drag:none;user-select:none;pointer-events:none}
+#pxp button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pxp button img{position:static;width:100%;height:auto}
+#pxp .pb{top:calc(4.6% + env(safe-area-inset-top,0px)*.4);width:14.5%}#pxp .back{left:2.5%}#pxp .gear{right:2.5%}
+#pxp .ttl{top:calc(4.6% + env(safe-area-inset-top,0px)*.4);left:50%;width:62%;translate:-50% 0}
+#pxp .ask{top:25.6%;left:50%;width:74%;translate:-50% 0;transform-origin:50% 0}
+#pxp .tile{width:40.5%;aspect-ratio:246/216}
+#pxp .tile img{width:100%;height:100%}
+#pxp .tile[data-i="0"],#pxp .tile[data-i="2"],#pxp .tile[data-i="4"]{left:8%}#pxp .tile[data-i="1"],#pxp .tile[data-i="3"],#pxp .tile[data-i="5"]{left:51.5%}
+#pxp .tile[data-i="0"],#pxp .tile[data-i="1"]{top:35.4%}#pxp .tile[data-i="2"],#pxp .tile[data-i="3"]{top:53.2%}#pxp .tile[data-i="4"],#pxp .tile[data-i="5"]{top:71%}
+/* lumières */
+#pxp .glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+#pxp .lamp{left:51%;top:5%;width:70%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,rgba(255,200,90,.55),rgba(255,170,60,.18) 40%,transparent 68%)}
+#pxp .cand{left:80%;top:17.3%;width:22%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,rgba(255,190,80,.7),rgba(255,140,40,.2) 40%,transparent 70%)}
+#pxp .arc{position:absolute;left:91.2%;top:20.6%;width:6.5%;height:4.6%;background:#7fd6ff;mix-blend-mode:screen;opacity:.35;pointer-events:none}
+/* fléchettes plantées dans la cible */
+#pxp .dart{width:7.2%;transform-origin:50% 100%;opacity:0}
+/* éclat qui traverse les tuiles */
+#pxp .tile::after{content:"";position:absolute;inset:6% 6%;border-radius:8%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.45) 46%,rgba(255,255,255,.45) 50%,transparent 56%) -100% 0/300% 100% no-repeat;mix-blend-mode:overlay;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ #pxp.on .ttl,#pxp.on .pb{animation:pxDrop .36s steps(4) both}
+ #pxp.on .ask{animation:pxDrop .36s .12s steps(4) both,pxSwing 2.4s .5s steps(2,jump-none) infinite alternate}
+ #pxp.on .tile{animation:pxPop .32s steps(4) both,pxBob 1.4s steps(2,jump-none) infinite alternate}
+ #pxp.on .tile[data-i="0"]{animation-delay:.2s,.6s}#pxp.on .tile[data-i="1"]{animation-delay:.26s,1.3s}#pxp.on .tile[data-i="2"]{animation-delay:.32s,.95s}
+ #pxp.on .tile[data-i="3"]{animation-delay:.38s,.35s}#pxp.on .tile[data-i="4"]{animation-delay:.44s,1.1s}#pxp.on .tile[data-i="5"]{animation-delay:.5s,.75s}
+ #pxp.on .tile::after{animation:pxShine 5.2s steps(10) infinite}
+ #pxp.on .tile[data-i="1"]::after{animation-delay:.9s}#pxp.on .tile[data-i="2"]::after{animation-delay:1.8s}#pxp.on .tile[data-i="3"]::after{animation-delay:2.7s}#pxp.on .tile[data-i="4"]::after{animation-delay:3.6s}#pxp.on .tile[data-i="5"]::after{animation-delay:4.5s}
+ #pxp.on .lamp{animation:pxFlk 3.1s steps(1) infinite}
+ #pxp.on .cand{animation:pxCand .9s steps(1) infinite}
+ #pxp.on .arc{animation:pxArc 1.6s steps(1) infinite}
+ #pxp.on .dart{animation:pxThrow .42s steps(6) both}
+ #pxp.on .dart.d1{animation-delay:.7s}#pxp.on .dart.d2{animation-delay:1.25s}#pxp.on .dart.d3{animation-delay:1.8s}
+}
+#pxp:not(.on) .dart{opacity:0}
+@media (prefers-reduced-motion:reduce){#pxp .dart{opacity:1}}
+#pxp .tile:active{translate:0 2.5%;filter:brightness(1.12)}
+#pxp .pb:active{translate:0 6%}
+#pxp.go .tile.pick{animation:pxPick .34s steps(4) both!important}
+#pxp.go{animation:pxOut .34s .22s steps(4) both}
+@keyframes pxDrop{0%{translate:var(--tx,0) -140%;opacity:0}100%{translate:var(--tx,0) 0;opacity:1}}
+#pxp .ttl,#pxp .ask{--tx:-50%}
+@keyframes pxPop{0%{scale:.4;opacity:0}75%{scale:1.08;opacity:1}100%{scale:1;opacity:1}}
+@keyframes pxBob{0%{translate:0 0}100%{translate:0 -1.2%}}
+@keyframes pxSwing{0%{rotate:-1.2deg}100%{rotate:1.2deg}}
+@keyframes pxShine{0%,70%{background-position:-100% 0}100%{background-position:200% 0}}
+@keyframes pxFlk{0%,100%{opacity:1}43%{opacity:.82}45%{opacity:1}71%{opacity:.9}}
+@keyframes pxCand{0%{opacity:1;scale:1}33%{opacity:.75;scale:.94}66%{opacity:.9;scale:1.04}}
+@keyframes pxArc{0%{opacity:.35;background:#7fd6ff}50%{opacity:.25;background:#ff7fe0}}
+@keyframes pxThrow{0%{opacity:1;transform:translate(260%,320%) rotate(var(--r)) scale(2.2)}100%{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}}
+@keyframes pxPick{0%{scale:1}40%{scale:1.12;filter:brightness(1.4)}100%{scale:1.04;filter:brightness(1.15)}}
+@keyframes pxOut{to{opacity:0}}
+
 </style>
 </head>
 <body>
@@ -6573,6 +6630,29 @@ function optHelp(){document.querySelectorAll('#setup .opt').forEach(o=>{const sg
 document.getElementById('setup').addEventListener('click',()=>setTimeout(()=>{optHelp();fitP2()},30));
 {const _rs=renderSetup;renderSetup=function(){const r=_rs.apply(this,arguments);try{optHelp()}catch(e){}requestAnimationFrame(fitP2);return r}}
 {const _show=show;show=function(id){if(id==='setup'&&!SU.classList.contains('on'))setupPage(1);_show(id)}}
+
+/* lf-473 : page « À quoi on joue ? » en pixel art */
+const PXG=['cricket','x01','killer','clock','shanghai','halveit'];
+function pxOn(){return !(S.mnu&&S.mnu.px==='Non')}
+function pxBuild(){if($('pxp'))return $('pxp');const d=document.createElement('div');d.id='pxp';
+  /* fléchettes : pointe (bas de l'image) posée sur la cible — centre ≈ 52 % / 19,4 % */
+  const D=[[50.5,17.8,'36deg'],[54.6,20.4,'52deg'],[51.4,22.2,'28deg']];
+  d.innerHTML='<div class="st"><i class="glow lamp"></i><i class="glow cand"></i><i class="arc"></i>'
+   +D.map(([x,y,r],i)=>`<img class="dart d${i+1}" src="art/px/dart.webp" alt="" style="left:${x-3.6}%;top:${y-8.6}%;--r:${r}">`).join('')
+   +'<button class="pb back" aria-label="Retour"><img src="art/px/back.webp" alt=""></button><img class="ttl" src="art/px/title.webp" alt="Nouvelle partie"><button class="pb gear" aria-label="Réglages du menu"><img src="art/px/gear.webp" alt=""></button>'
+   +'<img class="ask" src="art/px/ask.webp" alt="À quoi on joue ?">'
+   +PXG.map((g,i)=>`<button class="tile" data-g="${g}" data-i="${i}" aria-label="${GNAME[g]||g}"><img src="art/px/t_${g}.webp" alt=""></button>`).join('')+'</div>';
+  document.body.append(d);
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('go'))return;haptic();
+    if(b.classList.contains('back')){SFX.back();pxClose();show('home');return}
+    if(b.classList.contains('gear')){SFX.ui();pxClose();setTimeout(()=>{const m=document.querySelector('#setup .sh .mnbtn');if(m)m.click()},60);return}
+    if(b.classList.contains('tile')){SFX.ui();b.classList.add('pick');d.classList.add('go');const g=b.dataset.g;
+      setTimeout(()=>{try{if(g!==S.game)setGame(g)}catch(x){}try{setupPage(1)}catch(x){}pxClose()},520)}});
+  return d}
+function pxOpen(){const d=pxBuild();d.classList.remove('go');d.querySelectorAll('.pick').forEach(x=>x.classList.remove('pick'));d.classList.remove('on');void d.offsetWidth;d.classList.add('on')}
+function pxClose(){const d=$('pxp');if(d)d.classList.remove('on','go')}
+{const _show=show;show=function(id){const wasOn=SU.classList.contains('on');_show(id);if(id==='setup'&&!wasOn&&pxOn()){try{pxOpen()}catch(x){}}else if(id!=='setup')pxClose()}}
+
 $('go').addEventListener('click',e=>{if(!SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.ui();setupPage(2,1)}},true);
 $('sBack').addEventListener('click',e=>{if(SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.back();setupPage(1,1)}},true);
 /* panneau « Ajouter un joueur » ouvert : on laisse de la place sous la liste */
@@ -7531,7 +7611,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-472';   // à changer avec VERSION dans sw.js
+const APPV='lf-473';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8002,6 +8082,8 @@ document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest
    chaque réglage = une variable CSS posée sur #setup ; copiable pour devenir la base */
 const MN_COL=[['Joueur','var(--pc,#111)'],['Noir','#111'],['Blanc','#fff']];
 const MN=[
+ ['Général'],
+ ['px','Choix du jeu en pixel art',[['Oui','1'],['Non','0']],'Oui'],
  ['Capsule joueur'],
  ['cw','Largeur',30,100,1,51,''],['cph','Hauteur',-10,14,.5,0,'px'],['cr','Arrondi',0,30,.5,30,'px'],['cbw','Contour',0,5,.25,2,'px'],['cbh','Débord de la bulle',0,10,.25,3.5,'px'],['cbc','Couleur du contour',MN_COL,'Noir'],['cbg','Fond à la couleur du joueur',0,100,5,100,'%'],
  ['Nom'],
