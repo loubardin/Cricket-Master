@@ -4004,6 +4004,14 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!importa
 .dbspew{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font:400 24px/1 "Fun",sans-serif}
 .dbspew b{position:relative;width:13px;height:13px}.dbspew b{display:none}.dbspew b::after{rotate:-45deg}
 
+.dbst.one{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.dbst.one>div{display:flex;flex-direction:column;align-items:center;padding:9px 4px 8px;border-radius:16px;background:var(--m-cell,#fff);box-shadow:inset 0 0 0 2px #111}
+.dbst.one b{font:400 21px/1.05 "Fun",sans-serif}.dbst.one span{font-size:11px;font-weight:750;opacity:.65;text-align:center}
+table.dbst{width:100%;margin:10px 0 4px;border-collapse:separate;border-spacing:0;border-radius:16px;box-shadow:inset 0 0 0 2px #111;overflow:hidden;background:var(--m-cell,#fff)}
+table.dbst th,table.dbst td{padding:7px 8px;text-align:center;font-size:13px;border-top:1px solid rgba(0,0,0,.08)}
+table.dbst thead th{border-top:0;font-weight:900}table.dbst th i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 1.5px #111;margin-right:5px}
+table.dbst td:first-child{text-align:left;font-weight:750;opacity:.7}table.dbst td:not(:first-child){font:400 18px/1 "Fun",sans-serif}
+
 </style>
 </head>
 <body>
@@ -7646,7 +7654,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-481';   // à changer avec VERSION dans sw.js
+const APPV='lf-482';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7943,17 +7951,27 @@ function dbBoard(groups,opt){opt=opt||{};const ang=a=>(a-90)*Math.PI/180,P=(r,a)
     b+=`<path d="${seg(Z.bo,Z.s1,a1,a2)}" fill="${S}"/><path d="${seg(Z.s1,Z.t,a1,a2)}" fill="${RG}"/><path d="${seg(Z.t,Z.s2,a1,a2)}" fill="${S}"/><path d="${seg(Z.s2,Z.d,a1,a2)}" fill="${RG}"/>`;
     const [x,y]=P(185.5,i*18).split(' ');b+=`<text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" style="font:400 17px Fun,sans-serif!important" fill="#fff">${n}</text>`});
   b+=`<circle r="${Z.bo}" fill="#2f9e5b"/><circle r="${Z.bi}" fill="#d9453b"/><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8">${[Z.bo,Z.s1,Z.t,Z.s2,Z.d].map(r=>`<circle r="${r}"/>`).join('')}</g>`;
-  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.filter(q=>!q[2]).map(([x,y])=>`<path d="M${(x-3).toFixed(1)} ${(y-3).toFixed(1)}l6 6m0-6l-6 6" stroke="#111" stroke-width="3.4" stroke-linecap="round"/><path d="M${(x-3).toFixed(1)} ${(y-3).toFixed(1)}l6 6m0-6l-6 6" stroke="${g.c}" stroke-width="1.9" stroke-linecap="round"/>`).join('')+'</g>').join('');
+  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.filter(q=>!q[2]).map(([x,y])=>`<path d="M${(x-2.2).toFixed(1)} ${(y-2.2).toFixed(1)}l4.4 4.4m0-4.4l-4.4 4.4" stroke="${g.c}" stroke-width="1.7" stroke-linecap="round"/>`).join('')+'</g>').join('');
   return`<svg class="dbsv" viewBox="-232 -232 464 464" aria-hidden="true">${b}${pts}</svg>`}
+function dbAcc(g,game,D){const T=g.T||(g.T={d:0,mk:0,pts:0,t3:0,t2:0,bu:0,best:0,n180:0,turns:0});let sum=0;
+  D.forEach(q=>{const n=+q[0],m=+q[1]||1;T.d++;if(!(n>0))return;if(m===3)T.t3++;else if(m===2)T.t2++;if(n===25||n===50)T.bu++;
+    if(game==='cricket'){if((n>=15&&n<=20)||n===25||n===50)T.mk+=n===50?2:m}else{const v=n===50?50:n*m;T.pts+=v;sum+=v}});
+  T.turns++;if(game==='x01'){const bust=D.some(q=>+q[3]===1);if(!bust){T.best=Math.max(T.best,sum);if(sum===180)T.n180++}}}
+function dbStats(groups,game){const F=v=>String(Math.round(v*100)/100).replace('.',','),P=(a,b)=>b?Math.round(a*100/b)+' %':'–';
+  const R=game==='cricket'?[['MPR',T=>T.d?F(T.mk*3/T.d):'–'],['Marques',T=>T.mk],['Triples',T=>P(T.t3,T.d)],['Doubles',T=>P(T.t2,T.d)],['Bulles',T=>T.bu]]
+    :[['Moyenne',T=>T.d?F(T.pts*3/T.d):'–'],['Meilleure volée',T=>T.best||'–'],['180',T=>T.n180],['Triples',T=>P(T.t3,T.d)],['Doubles',T=>P(T.t2,T.d)]];
+  R.push(['Spew',(T,g)=>'×'+g.miss]);R.push(['Fléchettes',T=>T.d]);
+  if(groups.length===1){const g=groups[0],T=g.T||{};return`<div class="dbst one">${R.map(([l,f])=>`<div><b>${f(T,g)}</b><span>${l}</span></div>`).join('')}</div>`}
+  return`<table class="dbst"><thead><tr><th></th>${groups.map(g=>`<th style="--pc:${g.c}"><i></i>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><td>${l}</td>${groups.map(g=>`<td>${f(g.T||{},g)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function dbGroupsGame(r){const G={};(r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;const who=e[1]||P.name;const g=G[who]||(G[who]={name:who,c:pColor(who),pts:[],n:0,miss:0});
-  const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});return Object.values(G).filter(g=>g.n)}
+  dbAcc(g,r.game,e[2]||[]);const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});const L=Object.values(G).filter(g=>g.n);L.game=r.game;return L}
 function dbGroupsPlayer(name,game){const g={name,c:pColor(name),pts:[],n:0,miss:0};
   HIST.forEach(r=>(game&&r.game!==game?[]:r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;if(e[1]?e[1]!==name:!pers(P).includes(name))return;
-    const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})}));return g.n?[g]:[]}
+    dbAcc(g,r.game,e[2]||[]);const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})}));const L=g.n?[g]:[];L.game=game;return L}
 function dbSection(groups,title){if(!groups.length)return'';const tot=groups.reduce((a,g)=>a+g.n-g.miss,0);
   return`<div class="dbmap"><h3 class="prs">${title} <i>${tot} touche${tot>1?'s':''}</i></h3>${dbBoard(groups)}`
-   +`<div class="dbspew"><b></b>Spew ×${groups.reduce((a,g)=>a+g.miss,0)}</div>`
-   +(groups.length>1?`<div class="dbleg">${groups.map((g,k)=>`<button data-dbk="${k}" style="--pc:${g.c}"><b></b>${esc(g.name)}<i>${g.n-g.miss} · spew ×${g.miss}</i></button>`).join('')}</div>`:'')
+   +(groups.game?dbStats(groups,groups.game):'')
+   +(groups.length>1?`<div class="dbleg">${groups.map((g,k)=>`<button data-dbk="${k}" style="--pc:${g.c}"><b></b>${esc(g.name)}<i>${g.n-g.miss}</i></button>`).join('')}</div>`:'')
    +`<small class="dbnote">Position simulée dans la bonne zone (simple, double, triple).</small></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dbleg button');if(!b)return;e.stopPropagation();haptic();SFX.tick();const w=b.closest('.dbmap');
   b.classList.toggle('off');const g=w.querySelector(`.dbg[data-k="${b.dataset.dbk}"]`);if(g)g.style.display=b.classList.contains('off')?'none':''});
