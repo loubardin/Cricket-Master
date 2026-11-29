@@ -3994,7 +3994,7 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!importa
 /* lf-477 : carte des lancers */
 .dbmap{margin:6px 0 18px}
 .dbmap .dbsv{display:block;width:min(100%,360px);margin:6px auto 4px;filter:drop-shadow(0 0 0 #111)}
-.dbmap .dbsv{border-radius:50%;box-shadow:0 0 0 3px #111}
+.dbmap .dbsv{overflow:visible}
 .dbleg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 4px}
 .dbleg button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:0;border-radius:99px;background:var(--m-cell,#fff);box-shadow:inset 0 0 0 2px #111;font:inherit;font-weight:750;font-size:13px;color:inherit;cursor:pointer}
 .dbleg button b{width:12px;height:12px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 1.5px #111}.dbleg button i{font-style:normal;opacity:.6;font-size:12px}
@@ -4002,7 +4002,7 @@ html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!importa
 .dbnote{display:block;text-align:center;font-size:11px;opacity:.6;margin-top:4px;padding:0 10px}
 
 .dbspew{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 2px;font:400 24px/1 "Fun",sans-serif}
-.dbspew b{width:12px;height:12px;border-radius:50%;background:#9a9a9a;box-shadow:0 0 0 1.5px #111}
+.dbspew b{position:relative;width:13px;height:13px}.dbspew b::before,.dbspew b::after{content:"";position:absolute;left:50%;top:-1px;width:2.6px;height:15px;margin-left:-1.3px;border-radius:2px;background:#111;rotate:45deg}.dbspew b::after{rotate:-45deg}
 
 </style>
 </head>
@@ -7646,7 +7646,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-478';   // à changer avec VERSION dans sw.js
+const APPV='lf-479';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7926,31 +7926,35 @@ function hgApply(o){const G=STL.hg||{};[['--stRH','rh'],['--stCW','cw'],['--stNW
 const DB_ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function dbRnd(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
-function dbPos(n,m,R){const ang=a=>(a-90)*Math.PI/180,pol=(r,a)=>[r*Math.cos(ang(a)),r*Math.sin(ang(a))];
-  if(!(n>0)){return pol(176+R()*18,R()*360)}                                   /* raté : hors de la cible */
-  if(n===25||n===50){const d=n===50||m===2;return pol(d?Math.sqrt(R())*5.6:Math.sqrt(7.5**2+R()*(14.8**2-7.5**2)),R()*360)}
-  const i=DB_ORD.indexOf(n);if(i<0)return pol(176+R()*18,R()*360);const a=i*18+(R()-.5)*15.5;
-  let r;if(m===3)r=100+R()*6;else if(m===2)r=163+R()*6;else{const A1=99**2-16.5**2,A2=162**2-107**2;r=R()*(A1+A2)<A1?Math.sqrt(16.5**2+R()*A1):Math.sqrt(107**2+R()*A2)}
-  return pol(r,a)}
+/* zones du schéma (triples et doubles volontairement plus larges que la vraie cible) */
+const DBZ={bi:5.6,bo:15,s1:96,t:110,s2:156,d:172,ring:198};
+function dbPos(n,m,R,game,aim){const ang=a=>(a-90)*Math.PI/180,pol=(r,a)=>[r*Math.cos(ang(a)),r*Math.sin(ang(a))],Z=DBZ;
+  const inSeg=(i,mm)=>{const a=i*18+(R()-.5)*15.5;let r;if(mm===3)r=Z.s1+1+R()*(Z.t-Z.s1-2);else if(mm===2)r=Z.s2+1+R()*(Z.d-Z.s2-2);else{const A1=Z.s1**2-(Z.bo+1.5)**2,A2=Z.s2**2-Z.t**2;r=R()*(A1+A2)<A1?Math.sqrt((Z.bo+1.5)**2+R()*A1):Math.sqrt(Z.t**2+R()*A2)}return pol(r,a)};
+  if(!(n>0)){const u=R();
+    if(game==='cricket'&&u<.55){const t=aim>=15&&aim<=20?aim:15+Math.floor(R()*6),i=DB_ORD.indexOf(t),j=(i+(R()<.5?1:19))%20;return inSeg(j,R()<.12?3:R()<.1?2:1)}   /* case voisine d'un numéro utile */
+    if(u<(game==='cricket'?.92:.85))return pol(Z.d+3+R()*(Z.ring-Z.d-6),R()*360);                                                           /* autour de la cible */
+    return pol(Z.ring+8+R()*24,R()*360)}                                                                                                      /* sur le mur */
+  if(n===25||n===50){const d=n===50||m===2;return pol(d?Math.sqrt(R())*(Z.bi-.8):Math.sqrt((Z.bi+1.2)**2+R()*((Z.bo-1)**2-(Z.bi+1.2)**2)),R()*360)}
+  const i=DB_ORD.indexOf(n);if(i<0)return pol(Z.d+3+R()*20,R()*360);return inSeg(i,m)}
 function dbBoard(groups,opt){opt=opt||{};const ang=a=>(a-90)*Math.PI/180,P=(r,a)=>(r*Math.cos(ang(a))).toFixed(2)+' '+(r*Math.sin(ang(a))).toFixed(2);
   const seg=(r1,r2,a1,a2)=>`M${P(r1,a1)}L${P(r2,a1)}A${r2} ${r2} 0 0 1 ${P(r2,a2)}L${P(r1,a2)}A${r1} ${r1} 0 0 0 ${P(r1,a1)}Z`;
-  let b=`<circle r="198" fill="#1b1b1b"/>`;
+  const Z=DBZ;let b=`<circle r="${Z.ring}" fill="#1b1b1b" stroke="#111" stroke-width="3"/>`;
   DB_ORD.forEach((n,i)=>{const a1=i*18-9,a2=a1+18,dk=i%2===0,S=dk?'#2a2a2a':'#efe4cc',RG=dk?'#d9453b':'#2f9e5b';
-    b+=`<path d="${seg(16,99,a1,a2)}" fill="${S}"/><path d="${seg(99,107,a1,a2)}" fill="${RG}"/><path d="${seg(107,162,a1,a2)}" fill="${S}"/><path d="${seg(162,170,a1,a2)}" fill="${RG}"/>`;
-    const [x,y]=P(184,i*18).split(' ');b+=`<text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" style="font:400 17px Fun,sans-serif!important" fill="#fff">${n}</text>`});
-  b+=`<circle r="16" fill="#2f9e5b"/><circle r="6.4" fill="#d9453b"/><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8">${[16,99,107,162,170].map(r=>`<circle r="${r}"/>`).join('')}</g>`;
-  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${miss?2.2:2.9}" fill="${miss?'#9a9a9a':g.c}" stroke="#111" stroke-width=".8" opacity="${miss?.6:.88}"/>`).join('')+'</g>').join('');
-  return`<svg class="dbsv" viewBox="-200 -200 400 400" aria-hidden="true">${b}${pts}</svg>`}
+    b+=`<path d="${seg(Z.bo,Z.s1,a1,a2)}" fill="${S}"/><path d="${seg(Z.s1,Z.t,a1,a2)}" fill="${RG}"/><path d="${seg(Z.t,Z.s2,a1,a2)}" fill="${S}"/><path d="${seg(Z.s2,Z.d,a1,a2)}" fill="${RG}"/>`;
+    const [x,y]=P(185.5,i*18).split(' ');b+=`<text x="${x}" y="${(+y+6).toFixed(1)}" text-anchor="middle" style="font:400 17px Fun,sans-serif!important" fill="#fff">${n}</text>`});
+  b+=`<circle r="${Z.bo}" fill="#2f9e5b"/><circle r="${Z.bi}" fill="#d9453b"/><g fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".8">${[Z.bo,Z.s1,Z.t,Z.s2,Z.d].map(r=>`<circle r="${r}"/>`).join('')}</g>`;
+  const pts=groups.map((g,k)=>`<g class="dbg" data-k="${k}">`+g.pts.map(([x,y,miss])=>miss?`<path d="M${(x-2.6).toFixed(1)} ${(y-2.6).toFixed(1)}l5.2 5.2m0-5.2l-5.2 5.2" stroke="${g.c}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="${g.c}" stroke="#111" stroke-width=".6" opacity=".9"/>`).join('')+'</g>').join('');
+  return`<svg class="dbsv" viewBox="-232 -232 464 464" aria-hidden="true">${b}${pts}</svg>`}
 function dbGroupsGame(r){const G={};(r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;const who=e[1]||P.name;const g=G[who]||(G[who]={name:who,c:pColor(who),pts:[],n:0,miss:0});
-  (e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});return Object.values(G).filter(g=>g.n)}
+  const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})});return Object.values(G).filter(g=>g.n)}
 function dbGroupsPlayer(name,game){const g={name,c:pColor(name),pts:[],n:0,miss:0};
   HIST.forEach(r=>(game&&r.game!==game?[]:r.log||[]).forEach((e,j)=>{const P=r.p&&r.p[e[0]];if(!P)return;if(e[1]?e[1]!==name:!pers(P).includes(name))return;
-    (e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})}));return g.n?[g]:[]}
+    const aim=+((e[2]||[]).find(q=>+q[0]>0)||[0])[0];(e[2]||[]).forEach((q,k)=>{const n=+q[0],m=+q[1]||1,R=dbRnd(String(r.id)+':'+j+':'+k);const [x,y]=dbPos(n,m,R,r.game,aim);g.pts.push([x,y,!(n>0)]);g.n++;if(!(n>0))g.miss++})}));return g.n?[g]:[]}
 function dbSection(groups,title){if(!groups.length)return'';const tot=groups.reduce((a,g)=>a+g.n,0);
   return`<div class="dbmap"><h3 class="prs">${title} <i>${tot} fléchette${tot>1?'s':''}</i></h3>${dbBoard(groups)}`
    +`<div class="dbspew"><b></b>Spew ×${groups.reduce((a,g)=>a+g.miss,0)}</div>`
    +(groups.length>1?`<div class="dbleg">${groups.map((g,k)=>`<button data-dbk="${k}" style="--pc:${g.c}"><b></b>${esc(g.name)}<i>${g.n} · spew ×${g.miss}</i></button>`).join('')}</div>`:'')
-   +`<small class="dbnote">Position simulée dans la bonne zone (simple, double, triple).</small></div>`}
+   +`<small class="dbnote">Position simulée dans la bonne zone. Croix : spew.</small></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dbleg button');if(!b)return;e.stopPropagation();haptic();SFX.tick();const w=b.closest('.dbmap');
   b.classList.toggle('off');const g=w.querySelector(`.dbg[data-k="${b.dataset.dbk}"]`);if(g)g.style.display=b.classList.contains('off')?'none':''});
 {const _hv=hgView;hgView=function(r){let h=_hv.apply(this,arguments);try{if(r.game==='cricket'||r.game==='x01')h+=dbSection(dbGroupsGame(r),'Carte des lancers')}catch(x){}return h}}
