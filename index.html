@@ -3924,8 +3924,8 @@ html body #setup#setup.b2 .opt{--accent:#4b4b4b;--acc-rgb:75,75,75;--accimg:none
 #pxp .pb{top:calc(4.6% + env(safe-area-inset-top,0px)*.4);width:14.5%}#pxp .back{left:2.5%}#pxp .gear{right:2.5%}
 #pxp .ttl{top:calc(4.6% + env(safe-area-inset-top,0px)*.4);left:50%;width:62%;translate:-50% 0}
 #pxp .ask{top:25.6%;left:50%;width:74%;translate:-50% 0;transform-origin:50% 0}
-#pxp .tile{width:40.5%;aspect-ratio:246/216}
-#pxp .tile img{width:100%;height:100%}
+#pxp .tile{width:41%;aspect-ratio:290/235}
+#pxp .tile img{width:100%;height:100%;object-fit:contain}
 #pxp .tile[data-i="0"],#pxp .tile[data-i="2"],#pxp .tile[data-i="4"]{left:8%}#pxp .tile[data-i="1"],#pxp .tile[data-i="3"],#pxp .tile[data-i="5"]{left:51.5%}
 #pxp .tile[data-i="0"],#pxp .tile[data-i="1"]{top:35.4%}#pxp .tile[data-i="2"],#pxp .tile[data-i="3"]{top:53.2%}#pxp .tile[data-i="4"],#pxp .tile[data-i="5"]{top:71%}
 /* lumières */
@@ -3969,6 +3969,18 @@ html body #setup#setup.b2 .opt{--accent:#4b4b4b;--acc-rgb:75,75,75;--accimg:none
 @keyframes pxThrow{0%{opacity:1;transform:translate(260%,320%) rotate(var(--r)) scale(2.2)}100%{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}}
 @keyframes pxPick{0%{scale:1}40%{scale:1.12;filter:brightness(1.4)}100%{scale:1.04;filter:brightness(1.15)}}
 @keyframes pxOut{to{opacity:0}}
+
+/* lf-474 : sprites transparents, textes des bandeaux en vrai texte */
+#pxp .ttl,#pxp .ask{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#pxp .ttl img,#pxp .ask img{position:static;width:100%;height:auto}
+#pxp .ttl span,#pxp .ask span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-family:"Fun",sans-serif!important;font-weight:400!important;letter-spacing:.01em}
+#pxp .ttl span{font-size:min(6.6vw,3.2dvh);color:#f8e7b8;-webkit-text-stroke:1.5px #2a1606;paint-order:stroke fill;text-shadow:0 2px 0 #2a1606;padding-bottom:2%}
+#pxp .ask span{font-size:min(6.4vw,3.1dvh);color:#2a1606;padding-bottom:1%}
+#pxp .pb{width:13%}
+
+html body #pxp#pxp#pxp#pxp#pxp#pxp :is(.ttl,.ask) span{font-family:"Fun",sans-serif!important;font-weight:400!important;text-transform:none!important;font-style:normal!important;letter-spacing:.01em!important}
+html body #pxp#pxp#pxp#pxp#pxp#pxp .ttl span{font-size:min(6.4vw,3.1dvh)!important}html body #pxp#pxp#pxp#pxp#pxp#pxp .ask span{font-size:min(6.2vw,3dvh)!important}
+#pxp .ttl{width:58%!important}
 
 </style>
 </head>
@@ -6639,8 +6651,8 @@ function pxBuild(){if($('pxp'))return $('pxp');const d=document.createElement('d
   const D=[[50.5,17.8,'36deg'],[54.6,20.4,'52deg'],[51.4,22.2,'28deg']];
   d.innerHTML='<div class="st"><i class="glow lamp"></i><i class="glow cand"></i><i class="arc"></i>'
    +D.map(([x,y,r],i)=>`<img class="dart d${i+1}" src="art/px/dart.webp" alt="" style="left:${x-3.6}%;top:${y-8.6}%;--r:${r}">`).join('')
-   +'<button class="pb back" aria-label="Retour"><img src="art/px/back.webp" alt=""></button><img class="ttl" src="art/px/title.webp" alt="Nouvelle partie"><button class="pb gear" aria-label="Réglages du menu"><img src="art/px/gear.webp" alt=""></button>'
-   +'<img class="ask" src="art/px/ask.webp" alt="À quoi on joue ?">'
+   +'<button class="pb back" aria-label="Retour"><img src="art/px/back.webp" alt=""></button><div class="ttl"><img src="art/px/title.webp" alt=""><span>Nouvelle partie</span></div><button class="pb gear" aria-label="Réglages du menu"><img src="art/px/gear.webp" alt=""></button>'
+   +'<div class="ask"><img src="art/px/ask.webp" alt=""><span>À quoi on joue&nbsp;?</span></div>'
    +PXG.map((g,i)=>`<button class="tile" data-g="${g}" data-i="${i}" aria-label="${GNAME[g]||g}"><img src="art/px/t_${g}.webp" alt=""></button>`).join('')+'</div>';
   document.body.append(d);
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('go'))return;haptic();
@@ -7611,7 +7623,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-473';   // à changer avec VERSION dans sw.js
+const APPV='lf-474';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
