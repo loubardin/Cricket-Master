@@ -1,8 +1,8 @@
 /* Loubard Fléchard — hors ligne + mises à jour automatiques.
    Page : réseau d'abord (version la plus récente), cache si pas de réseau.
    Change VERSION à chaque mise à jour publiée. */
-const VERSION='lf-482';
-const FILES=['./','index.html','sync.js','scenes.js','manifest.json','art/lexend.woff','art/ui-300.woff','art/ui-600.woff','art/ui-750.woff','art/ui-900.woff','art/fun.woff','art/funl.woff','art/funtxt.woff','art/lbl.woff','art/px/bg.webp','art/px/brick.webp','art/px/title.webp','art/px/back.webp','art/px/gear.webp','art/px/ask.webp','art/px/dart.webp','art/px/t_cricket.webp','art/px/t_x01.webp','art/px/t_killer.webp','art/px/t_clock.webp','art/px/t_shanghai.webp','art/px/t_halveit.webp','icon-180.png','icon-192.png','icon-512.png'];
+const VERSION='lf-483';
+const FILES=['./','index.html','sync.js','scenes.js','manifest.json','art/lexend.woff','art/ui-300.woff','art/ui-600.woff','art/ui-750.woff','art/ui-900.woff','art/fun.woff','art/funl.woff','art/funtxt.woff','art/lbl.woff','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION)
   .then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok&&c.put(f,r)).catch(()=>{}))))
   .then(()=>self.skipWaiting()))});
