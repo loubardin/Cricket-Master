@@ -3898,6 +3898,12 @@ html body #setup#setup.b2>.gobar{margin-top:auto!important}
 #prof .mcs{position:absolute;left:12px;right:12px;top:124px;display:flex;justify-content:space-around}
 #prof .mcs div{display:flex;flex-direction:column;align-items:center;gap:1px}#prof .mcs .rkl{font-size:22px}#prof .mcs span{font:400 9px "Lbl","Lexend",sans-serif;opacity:.8}
 #prof .mcg2{position:absolute;left:0;right:0;top:172px;text-align:center;font:400 10px "Lbl","Lexend",sans-serif;opacity:.75}
+/* lf-484 : les explications ne décalent plus rien — intitulé, switch puis explication toujours alignés en haut (côte à côte aussi) ; intitulé « Équipes » qui n'avait plus de hauteur */
+html body #setup#setup#setup.b2 .opt{grid-template-rows:auto auto 1fr!important;align-content:start!important}
+html body #setup#setup#setup.b2 .opt>span{min-height:1.15em!important}
+html body #setup#setup#setup.b2 .opt>.ohelp{align-self:start!important}
+html body #setup#setup#setup.b2 .teamopt{margin-bottom:calc(var(--u,1dvh)*1.6)!important}
+
 </style>
 </head>
 <body>
@@ -7521,7 +7527,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-483';   // à changer avec VERSION dans sw.js
+const APPV='lf-484';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
