@@ -3908,6 +3908,18 @@ html body #setup#setup#setup.b2 .teamopt{margin-bottom:calc(var(--u,1dvh)*1.6)!i
 /* lf-485 : le reflet « respire » sans toucher aux ombres — sur iPhone, l'animation de l'ombre effaçait le
    débordement de la bulle (Spew paraissait écrasé tant qu'on n'avait rien touché) */
 @keyframes gold{0%{filter:brightness(1)}100%{filter:brightness(1.12) saturate(1.06)}}
+
+/* lf-486 : accueil comme avant (lf-454/455) — emblème plus petit, titre et sous-titre en typo ronde (Baloo) */
+html body #home#home.simple .board.lmark{width:min(48vw,27dvh)!important}
+html body #home#home#home#home#home#home#home#home#home#home#home .ht{font-family:"FunL",sans-serif!important;font-weight:400!important;font-size:min(17.5vw,8.6dvh)!important;line-height:.9!important;letter-spacing:.005em!important;margin-top:min(9vw,5dvh)!important}
+html body #home#home#home#home#home#home#home#home#home#home#home .hs{font-family:"FunL",sans-serif!important;font-weight:400!important;font-size:min(4.3vw,2.1dvh)!important;letter-spacing:.17em!important;text-transform:uppercase!important;margin-top:min(1vw,.5dvh)!important}
+
+/* lf-486 : photo du joueur dans le rond de la carte */
+.fca .phimg,.mca .phimg{position:absolute;inset:4px;border-radius:50%;background-size:cover;background-position:center}
+.fca,.mca{position:relative;overflow:hidden}
+#prof .prph{display:flex;justify-content:center;gap:10px;margin-top:-2px}
+#prof .prph button{border:0;border-radius:99px;padding:9px 16px;font:600 14px "Lbl",sans-serif;background:var(--m-cell,#ece5d3);color:var(--ink,#111);box-shadow:inset 0 0 0 2px var(--ol,#111)}
+#prof .prph button[data-photo-rm]{background:transparent;box-shadow:none;text-decoration:underline;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -7923,7 +7935,7 @@ let VSO=null;
 function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','ov');o.id='prof';document.body.append(o);
   const draw=n=>{if(!n){const L=allPeople(),TL=teamsOf();o.innerHTML=`<div class="ovh"><h2>Joueurs</h2><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`+
       `<button class="prami" data-ami>👥 Amis${window.syReqN&&syReqN()?` <em class="prbadge">${syReqN()}</em>`:''}<i>›</i></button>`+(L.length?`<div class="mcg">${L.map(x=>{const D=fcData(x),t=fcTier(D),ini=x.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-        return`<button class="mcard ${t}" data-p="${esc(x)}" style="--pc:${pColor(x)}"><div class="mcf"><div class="mct">${fcL(D.ovr)}</div><div class="mca"><span>${esc(ini)}</span></div>
+        return`<button class="mcard ${t}" data-p="${esc(x)}" style="--pc:${pColor(x)}"><div class="mcf"><div class="mct">${fcL(D.ovr)}</div><div class="mca">${phAva(x,ini)}</div>
           <div class="mcn">${esc(x)}</div><div class="mcs">${[[0,'MPR'],[1,'Moyenne'],[5,'Victoires']].map(([i,a])=>`<div>${fcL(D.A[i])}<span>${a}</span></div>`).join('')}</div>
           <div class="mcg2">${D.g?D.g+' partie'+(D.g>1?'s':''):'Pas encore joué'}</div></div></button>`}).join('')}</div>`:'<p class="hempty">Aucun joueur pour l’instant.</p>')+
       (TL.length?`<h3 class="prs">Équipes</h3><div class="prl">${TL.map(([k,v])=>`<button data-p="${esc(k)}">${k.split(' & ').map(m=>`<b style="--pc:${pColor(m)}"></b>`).join('')}${nmH(k)}<i>${v.g} partie${v.g>1?'s':''}</i></button>`).join('')}</div>`:'');return}
@@ -7944,6 +7956,7 @@ function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','o
     o.innerHTML=`<div class="ovh"><button class="prb" data-back>‹ Profils</button><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="prh"><b style="--pc:${pColor(n)}"></b><h2>${esc(n)}</h2>${isBot(n)?'':'<button class="prc" data-pc aria-label="Couleur et nom">🎨</button>'}</div>${window.syTag?syTag(n):''}
       ${fcHtml(n)}
+      ${window.syMeName&&syMeName()===n?`<div class="prph"><button data-photo>📷 ${phGet(n)?'Changer ma photo':'Ajouter une photo'}</button>${phGet(n)?'<button data-photo-rm>Retirer</button>':''}</div>`:''}
       <h3 class="prs">Par jeu</h3>${rows.length?`<div class="stw"><table class="stt"><thead><tr><th class="sn">Jeu</th><th>Parties</th><th>Victoires</th><th>%</th><th>Stat clé</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="hempty">Pas encore de partie.</p>'}
       ${pgHist(n)}
       ${TM.length?`<h3 class="prs">Ses équipes</h3><div class="prl">${TM.map(([k,v])=>`<button data-p="${esc(k)}">${k.split(' & ').map(m=>`<b style="--pc:${pColor(m)}"></b>`).join('')}${nmH(k)}<i>${v.g} p. · ${Math.round(v.w*100/v.g)} %</i></button>`).join('')}</div>`:''}
@@ -7951,7 +7964,10 @@ function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','o
       ${isBot(n)||(window.syMeName&&syMeName()===n)?'':(()=>{const fr=window.syHandle&&syHandle(n);return`<button class="prfg" data-forget>Oublier ce joueur</button><p class="prfgn">${fr?'Retire l’amitié avec @'+esc(fr)+' et ses stats de ce téléphone.':'Le retire des joueurs de ce téléphone. Les parties déjà jouées restent dans l’historique.'}</p>`})()}
       ${window.syMeName&&syMeName()===n?`<h3 class="prs">Réglages</h3><div class="prl"><button data-ami>👥 Amis${window.syReqN&&syReqN()?` <em class="prbadge">${syReqN()}</em>`:''}<i>›</i></button><button data-app>⚙︎ Réglages de l’appli<i>›</i></button></div>`:''}`};
   VSO=null;PGN=20;draw(name);requestAnimationFrame(()=>o.classList.add('on'));
-  o.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-x]')){o.classList.remove('on');setTimeout(()=>o.remove(),300);try{if($('setup').classList.contains('on'))renderSetup()}catch(x){}return}
+  o.addEventListener('click',e=>{const t=e.target;
+    if(t.closest('[data-photo]')){haptic();const n=o.dataset.n;phPick(n,()=>{SFX.ui();draw(n)});return}
+    if(t.closest('[data-photo-rm]')){haptic();const n=o.dataset.n;phSet(n,'');draw(n);return}
+if(t.closest('[data-x]')){o.classList.remove('on');setTimeout(()=>o.remove(),300);try{if($('setup').classList.contains('on'))renderSetup()}catch(x){}return}
     const fg=t.closest('[data-forget]');if(fg){haptic();if(!fg.classList.contains('arm')){fg.classList.add('arm');fg.textContent='Toucher encore pour oublier';SFX.tick();setTimeout(()=>{if(document.body.contains(fg)){fg.classList.remove('arm');fg.textContent='Oublier ce joueur'}},3000);return}
       const n=o.dataset.n;try{window.syForget&&syForget(n)}catch(x){}ROSTER=ROSTER.filter(q=>q.name!==n);store.set(K_R,ROSTER);if(VSND[n]){delete VSND[n];vsSave()}
       S.forgot=[...new Set([...(S.forgot||[]),n])];S.names=S.names.filter(x=>x!==n);S.n=S.names.length;store.set(K_S,S);SFX.back();toast(n+' OUBLIÉ','',true);
@@ -8059,11 +8075,19 @@ const fcRk=v=>v==null?null:v>=85?'S':v>=75?'A':v>=65?'B':v>=55?'C':'D';
 const fcL=v=>{const r=fcRk(v);return r?`<b class="rkl rk${r}">${r}</b>`:'<b class="rkl rknc">–</b>'};
 function fcTier(D){return D.ovr==null?'rknc':'rk'+fcRk(D.ovr)}
 const FC_TN={rkS:'Rang S',rkA:'Rang A',rkB:'Rang B',rkC:'Rang C',rkD:'Rang D',rknc:'Sans rang'},FC_G={cricket:'CRI',x01:'501',killer:'KIL',clock:'HOR',shanghai:'SHA',halveit:'HAL'};
+/* photo du joueur (seulement le sien, ajoutée depuis son propre profil) — gardée sur ce téléphone */
+const PH_K='darts.photo.v1',phAll=()=>{try{return JSON.parse(localStorage.getItem(PH_K)||'{}')||{}}catch(e){return{}}},phGet=n=>phAll()[n]||'',
+  phSet=(n,v)=>{const a=phAll();if(v)a[n]=v;else delete a[n];try{localStorage.setItem(PH_K,JSON.stringify(a));return true}catch(e){return false}};
+const phAva=(n,ini)=>{const u=phGet(n);return u?`<span class="phimg" style="background-image:url(${u})"></span>`:`<span>${esc(ini)}</span>`};
+function phPick(n,done){const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const S0=360,c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S0,S0);if(!phSet(n,c.toDataURL('image/jpeg',.82)))toast('Photo trop lourde','');done&&done()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 function fcHtml(n){const D=fcData(n),t=fcTier(D),T=trAll()[n]||{},tro=TROPH.filter(x=>T[x[0]]);
   const ini=n.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
   return`<div class="fcw"><div class="fcard ${t}" data-fcard style="--pc:${pColor(n)}"><div class="fcin">
     <div class="fcf"><div class="fct">${fcL(D.ovr)}<i>${D.fav?FC_G[D.fav]||'':''}</i><small>${FC_TN[t]}</small></div>
-      <div class="fca"><span>${esc(ini)}</span></div><div class="fcn">${esc(n)}</div>
+      <div class="fca">${phAva(n,ini)}</div><div class="fcn">${esc(n)}</div>
       <div class="fcs">${FC_ATT.map((a,i)=>`<div>${fcL(D.A[i])}<span>${a}</span></div>`).join('')}</div>
       <div class="fcg">${D.g} partie${D.g>1?'s':''} · ${D.w} victoire${D.w>1?'s':''}</div></div>
     <div class="fcb"><div class="fctb"><button data-fcv="n" class="on">Notes</button><button data-fcv="r">Records</button><button data-fcv="t">Trophées</button></div><div class="fcbs" data-fcp="n">${fcScale(D)}</div><div class="fcbs" data-fcp="r" hidden>${fcRecs(n)}</div><div class="fcbs" data-fcp="t" hidden>${fcTro(n)}</div></div>
