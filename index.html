@@ -8693,5 +8693,14 @@ let XHOLD=null;
 </script>
 <script src="scenes.js"></script>
 <script src="sync.js"></script>
+<script>/* lf-487 : curseurs utilisables au doigt sur iPhone (toucher ou glisser n'importe où sur la barre, sans faire défiler la page) */
+document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('input[type=range]');if(!r||e.pointerType==='mouse')return;e.preventDefault();
+  const set=x=>{const R=r.getBoundingClientRect(),mn=+r.min||0,mx=+(r.max||100),st=+r.step||1;let v=mn+(mx-mn)*Math.min(1,Math.max(0,(x-R.left)/R.width));
+    v=+(Math.round((v-mn)/st)*st+mn).toFixed(4);if(+r.value!==v){r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))}};
+  set(e.clientX);try{r.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>set(ev.clientX),up=()=>{r.removeEventListener('pointermove',mv);r.removeEventListener('pointerup',up);r.removeEventListener('pointercancel',up);r.dispatchEvent(new Event('change',{bubbles:true}))};
+  r.addEventListener('pointermove',mv);r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up)},{passive:false});
+</script>
+<style>input[type=range]{touch-action:none}html,body{overscroll-behavior:none}</style>
 </body>
 </html>
