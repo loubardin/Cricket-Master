@@ -712,6 +712,12 @@ body.shake .screen.on{animation:shakeScr .09s linear 12}
 .htabs button{flex:1}
 #hBody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
 .hempty{text-align:center;color:var(--mute);font-size:min(4vw,2dvh);line-height:1.5;margin-top:6dvh}
+.ntp h3{display:flex;align-items:baseline;gap:8px;margin:1dvh 0 .8dvh;font-size:min(5vw,2.5dvh)}
+.ntp h3 small{color:var(--mute);font-weight:400;font-size:min(3.2vw,1.6dvh)}
+.ntp .hcard+.hcard{margin-top:1dvh}
+#ntBody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:1.6dvh;padding-bottom:2dvh}
+#notes .hcard.ntcur{box-shadow:inset 0 0 0 2px var(--accent)}
+#notes .ntbill{width:100%;margin-top:.6dvh}
 .hcard{position:relative;background:var(--hi);border-radius:10px;padding:1.4dvh 4vw;display:flex;flex-direction:column;gap:.6dvh}
 .hct{display:flex;flex-direction:column}
 .hct b{font-size:min(4vw,2dvh)}
@@ -2304,7 +2310,10 @@ html body #win#win .big.acc{background:var(--wc,var(--accent))!important;box-sha
 html body #hist .seg.htabs{background:transparent!important;box-shadow:inset 0 0 0 var(--bub-bw) var(--m-strong)!important;border:0!important;border-radius:99px!important;padding:0!important;margin-bottom:calc(var(--uu)*1.8)!important;overflow:visible}
 html body #hist .seg.htabs button{font-weight:400!important;font-size:calc(var(--uu)*2.3)!important;color:var(--ink)!important;background:transparent!important;border-radius:99px!important;box-shadow:none!important;transition:color .15s,scale .2s cubic-bezier(.3,1.6,.5,1)}
 html body #hist .seg.htabs button.sel{background:var(--accent)!important;background-image:var(--accimg,none)!important;color:var(--btx,#fff)!important;box-shadow:0 0 0 calc(var(--bub-h)*.8) var(--accent)!important;scale:1.04}
-html body #hist .hcard{background:transparent!important;box-shadow:inset 0 0 0 var(--bub-bw) var(--m-strong)!important;border-radius:22px!important;border:0!important}
+html body #hist .hcard,html body #notes .hcard{background:transparent!important;box-shadow:inset 0 0 0 var(--bub-bw) var(--m-strong)!important;border-radius:22px!important;border:0!important}
+html body #notes .ntbill{border-radius:99px!important;background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 var(--bub-bw) var(--m-strong)!important;font-family:"Fun",sans-serif!important;font-weight:400!important;height:calc(var(--uu,1dvh)*5.4)!important;min-height:0!important;font-size:min(4.2vw,2.1dvh)!important;width:100%;margin:.4dvh 0 0!important;padding:0!important}
+html body #notes .hcard.ntcur{box-shadow:inset 0 0 0 calc(var(--bub-bw) + 1px) var(--accent)!important}
+html body #notes .hps span{color:var(--mute)!important}html body #notes .hps b{color:var(--ink);font-weight:600!important}
 html body #hist .hcard small{font-family:"UI",sans-serif!important;color:var(--mute)}
 html body #hist .hbk{gap:3vw}
 html body #hist .hbk .big{font-size:calc(var(--uu)*2.2)!important}
@@ -3949,6 +3958,7 @@ html body #home#home#home#home#home#home#home#home#home#home#home .hs{font-famil
     <div class="hrow2"><button id="hStats" class="big dark">Statistiques</button><button id="hHist" class="big dark">Historique</button></div>
     <div class="hduo" hidden><button id="hCricket" class="big acc">Cricket</button><button id="hKiller" class="big acc">Killer</button></div>
     <button id="hRoster" hidden></button>
+    <button id="hNotes" hidden></button>
   </div>
 </section>
 
@@ -4091,6 +4101,13 @@ html body #home#home#home#home#home#home#home#home#home#home#home .hs{font-famil
   <div id="hBody"></div>
   <div class="hbk"><button class="big dark" id="hExport">Exporter une sauvegarde</button><button class="big dark" id="hImport">Importer</button>
     <input type="file" id="hFile" accept="application/json,.json" hidden></div>
+</div>
+
+<div class="ov" id="notes">
+  <div class="ovh"><h2>Notes</h2>
+    <button class="circ" id="ntClose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="seg mini htabs" id="ntTabs"><button data-v="all" class="sel">Toutes</button><button data-v="cur">En cours</button><button data-v="done">Réglées</button></div>
+  <div id="ntBody"></div>
 </div>
 
 <!-- ===== CHOIX D'UN JOUEUR (« + » du menu) ===== -->
@@ -6938,7 +6955,7 @@ function betRows(R,mini){const last=R.length-1;return R.map((r,i)=>{const c=pcol
   return`<li class="br${i===0?' top':''}" style="${c?'--pc:'+c:''}"><b class="brk">${i+1}</b><span class="bn">${esc(r.n)}${tag}<small>${r.w} victoire${r.w>1?'s':''} · ${r.p} partie${r.p>1?'s':''}</small></span><span class="bb">${balTxt(r.bal)}</span></li>`}).join('')}
 function betWinHTML(){
   if(!BET.length)return'';const e=BET[BET.length-1],R=betStand(BET);
-  return`<div class="wbt">${esc(e.w.join(' & '))} gagne <b>${betTxt(e.v*e.L.length,betUnit(e))}</b></div><ul class="bst mini">${betRows(R,1)}</ul><div class="wbn">Note en cours · ${BET.length} partie${BET.length>1?'s':''}</div><button class="big" id="bNote">Voir la note 🧾</button>`;
+  return`<div class="wbt">${esc(e.w.join(' & '))} gagne <b>${betTxt(e.v*e.L.length,betUnit(e))}</b></div>`;
 }
 const dot2=n=>{const c=pcol(n);return c?`<i class="hdot" style="background:${c}"></i>`:''};
 const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -7048,7 +7065,7 @@ $('bSend').addEventListener('click',()=>{haptic();$('bill').querySelector('.bsw'
 /* nouvelle partie alors qu'une note est en cours : on prévient */
 let BETPASS=0;
 function betAskGo(){$('betask').classList.remove('on');BETPASS=1;setTimeout(()=>{try{$('hPlay').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}finally{BETPASS=0}},60)}
-window.addEventListener('click',e=>{if(BETPASS||!BET.length||!e.target.closest||!e.target.closest('#hPlay'))return;
+false&&window.addEventListener('click',e=>{if(BETPASS||!BET.length||!e.target.closest||!e.target.closest('#hPlay'))return;
   e.stopPropagation();e.preventDefault();haptic();SFX.open();const R=betStand(BET),D=betDebts(betNetP(BET,BETP));
   $('baN').innerHTML=`${BET.length} partie${BET.length>1?'s':''} · 👑 ${esc(R[0]?R[0].n:'')} mène`+(D.length?'<br>'+D.slice(0,3).map(x=>`${esc(x.from)} doit ${betTxt(x.v,x.u)} à ${esc(x.to)}`).join('<br>'):'');
   $('betask').querySelector('.bsw').classList.remove('new');$('betask').classList.add('on')},true);
@@ -7097,6 +7114,25 @@ $('betNo').addEventListener('click',e=>{e.stopPropagation();haptic();S.bet=0;sto
    const cur=BET.length?`<div class="hcard"><div class="hct"><b>Note en cours · ${BET.length} partie${BET.length>1?'s':''}</b><small>pas encore envoyée</small></div><button class="big" id="bNote">Voir la note 🧾</button></div>`:'';
    b.innerHTML=(cur+bal+notes)||'<p class="hempty">Aucun pari pour l\'instant.<br>Active « Pari : Avec » dans le menu d\'une partie.</p>';
    requestAnimationFrame(placeThumbs)}}catch(e){}return r}}
+/* page Notes : chaque note de chaque joueur, en cours ou réglée */
+let NTSEL='all';
+function renderNotes(){
+  const all=[];if(BET.length)all.push({cur:1,date:BET[0].t||Date.now(),list:BET,pays:BETP});
+  BETH.slice().reverse().forEach(n=>all.push({cur:0,date:n.date,list:n.list,pays:n.pays||[]}));
+  const vis=all.filter(n=>NTSEL==='all'||(NTSEL==='cur'?n.cur:!n.cur)),P={};
+  vis.forEach(n=>{const D=n.cur?betDebts(betNetP(n.list,n.pays)):betDebts(betNet(n.list));
+    betStand(n.list).forEach(r=>{(P[r.n]=P[r.n]||[]).push({n,r,D:D.filter(x=>x.from===r.n||x.to===r.n)})})});
+  const eur=x=>{const e=x.r.bal.find(b=>b.u==='€');return e?e.v:0},tot=nm=>P[nm].reduce((a,x)=>a+eur(x),0);
+  const names=Object.keys(P).sort((a,b)=>tot(b)-tot(a)||a.localeCompare(b));
+  $('ntBody').innerHTML=names.length?names.map(nm=>{const L=P[nm],c=L.filter(x=>x.n.cur).length;
+    return`<div class="ntp"><h3>${dot2(nm)}${esc(nm)}<small>${L.length} note${L.length>1?'s':''}${c?' · dont 1 en cours':''}</small></h3>${L.map(({n,r,D})=>`<div class="hcard${n.cur?' ntcur':''}"><div class="hct"><b>${n.cur?'🧾 En cours':'✓ Réglée'} · ${r.w} victoire${r.w>1?'s':''} sur ${r.p} partie${r.p>1?'s':''}</b><small>${n.cur?'pas encore réglée':fdate(n.date)}</small></div><div class="hps"><span>Bilan ${balTxt(r.bal)}</span>${D.length?D.map(x=>x.from===nm?`<span>${n.cur?'doit':'a payé'} <b>${betTxt(x.v,x.u)}</b> à ${esc(x.to)}</span>`:`<span>${n.cur?'reçoit':'a reçu'} <b>${betTxt(x.v,x.u)}</b> de ${esc(x.from)}</span>`).join(''):'<span>Rien à régler</span>'}</div>${n.cur?'<button class="big ntbill">Voir la note 🧾</button>':''}</div>`).join('')}</div>`}).join('')
+    :`<p class="hempty">${NTSEL==='cur'?'Aucune note en cours.':NTSEL==='done'?'Aucune note réglée pour l\'instant.':'Aucune note pour l\'instant.<br>Active « Pari : Avec » dans le menu d\'une partie.'}</p>`;
+}
+$('hNotes').addEventListener('click',()=>{haptic();SFX.open();renderNotes();$('notes').classList.add('on')});
+$('ntClose').addEventListener('click',()=>$('notes').classList.remove('on'));
+$('ntTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;haptic();NTSEL=b.dataset.v;$('ntTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));renderNotes()});
+$('ntBody').addEventListener('click',e=>{if(e.target.closest('.ntbill'))openBill()});
+{const _bs=betSettle;betSettle=function(){const r=_bs.apply(this,arguments);try{if($('notes').classList.contains('on'))renderNotes()}catch(e){}return r}}
 /* changement de joueur : petit swoosh (tous les jeux) */
 {const last={};const chk=(k,v)=>{if(last[k]!==undefined&&v!==undefined&&last[k]!==v)try{swoosh()}catch(e){}last[k]=v};
  const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(G&&G.winner===null&&!BARC)chk('c'+G.id,shownCur())}catch(e){}return x};
@@ -7466,8 +7502,7 @@ function askSummary(){
   else if(G){const P=G.players;cur=G.cur;title='Cricket '+(G.mode==='cut'?'coupe-gorge':'standard')+' · tour '+G.round;
     rows=P.map(p=>[p.name,p.score+' points'])}
   let bet='';
-  if(BET.length){const R=betStand(BET);bet=`🧾 Note en cours · ${BET.length} partie${BET.length>1?'s':''} · 👑 ${esc(R[0]?R[0].n:'')} mène`}
-  else if(S.bet)bet=`Enjeu : ${betTxt(S.betv||5,S.betk?(S.betl||'gage'):'€')} par partie`;
+  if(S.bet)bet=`Enjeu : ${betTxt(S.betv||5,S.betk?(S.betl||'gage'):'€')} par partie`;
   box.innerHTML=`<div class="ast">${esc(title)}</div><ul>${rows.map((r,i)=>`<li class="${i===cur?'cur':''}"><span>${dot(r[0])}${esc(r[0])}</span><b>${r[1]}</b></li>`).join('')}</ul>${bet?`<div class="asb">${bet}</div>`:''}`;
 }
 
@@ -7545,13 +7580,13 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-484';   // à changer avec VERSION dans sw.js
+const APPV='lf-488';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
   const old=$('xpick');if(old)old.remove();
   const p=el('div','');p.id='xpick';p.classList.add('skinpick');document.body.append(p);
-  const draw=()=>{p.innerHTML=`<div class="skn"><button class="skgo" data-go="hStats">Statistiques</button><button class="skgo" data-go="hHist">Historique</button><button class="skprof">Joueurs</button></div><div class="skp"><span>Son</span><div class="sksw sksnd3"><button data-s="0" class="${S.sound?'':'on'}">Non</button><button data-s="1" class="${S.sound&&S.voice===false?'on':''}">Effets</button><button data-s="2" class="${S.sound&&S.voice!==false?'on':''}">+ Voix</button></div></div><button class="skstu">✎ Studio : modifier l'écran de jeu</button><button class="skstu sksbx">🔊 Boîte à sons</button><div class="skp"><span>Contours</span><div class="sksw skctr"><button data-c="1" class="${S.ctr!==false?'on':''}">Contour</button><button data-c="0" class="${S.ctr===false?'on':''}">Sans</button></div></div><div class="skp"><span>Couleurs des joueurs</span><div class="sksw"><button data-p="1" class="${S.pcolOff?'':'on'}">Oui</button><button data-p="0" class="${S.pcolOff?'on':''}">Non</button></div></div>`+colMenu()+`<button class="skadv">Avancé <i>${SKADV?'▴':'▾'}</i></button>${SKADV?`<div class="skp skjeux"><span>Mise en page des jeux</span></div><div class="skdemo"><button data-d="ck2">Cricket 1v1</button><button data-d="ck3">Cricket 3</button><button data-d="ck4">Cricket 4</button><button data-d="ck5">Cricket 5+</button><button data-d="x2">501 1v1</button><button data-d="xn">501 3+</button><button data-d="kl">Killer 6</button><button data-d="kl7">Killer 7+</button><button data-d="clk">Horloge</button></div><div class="skp skjeux"><span>Affichage des tableaux</span></div><div class="skdemo skdisp"><button data-ds="st">Statistiques</button><button data-ds="hl">Historique</button><button data-ds="hg">Fiche de partie</button></div><button class="skdanger">Effacer des données…</button>`:''}<div class="skv">version ${APPV}</div>`;if(p.style.top)p.style.top=Math.max(12,Math.min(parseFloat(p.style.top),innerHeight-p.offsetHeight-12))+'px'};
+  const draw=()=>{p.innerHTML=`<div class="skn"><button class="skgo" data-go="hStats">Statistiques</button><button class="skgo" data-go="hHist">Historique</button><button class="skgo" data-go="hNotes">Notes</button><button class="skprof">Joueurs</button></div><div class="skp"><span>Son</span><div class="sksw sksnd3"><button data-s="0" class="${S.sound?'':'on'}">Non</button><button data-s="1" class="${S.sound&&S.voice===false?'on':''}">Effets</button><button data-s="2" class="${S.sound&&S.voice!==false?'on':''}">+ Voix</button></div></div><button class="skstu">✎ Studio : modifier l'écran de jeu</button><button class="skstu sksbx">🔊 Boîte à sons</button><div class="skp"><span>Contours</span><div class="sksw skctr"><button data-c="1" class="${S.ctr!==false?'on':''}">Contour</button><button data-c="0" class="${S.ctr===false?'on':''}">Sans</button></div></div><div class="skp"><span>Couleurs des joueurs</span><div class="sksw"><button data-p="1" class="${S.pcolOff?'':'on'}">Oui</button><button data-p="0" class="${S.pcolOff?'on':''}">Non</button></div></div>`+colMenu()+`<button class="skadv">Avancé <i>${SKADV?'▴':'▾'}</i></button>${SKADV?`<div class="skp skjeux"><span>Mise en page des jeux</span></div><div class="skdemo"><button data-d="ck2">Cricket 1v1</button><button data-d="ck3">Cricket 3</button><button data-d="ck4">Cricket 4</button><button data-d="ck5">Cricket 5+</button><button data-d="x2">501 1v1</button><button data-d="xn">501 3+</button><button data-d="kl">Killer 6</button><button data-d="kl7">Killer 7+</button><button data-d="clk">Horloge</button></div><div class="skp skjeux"><span>Affichage des tableaux</span></div><div class="skdemo skdisp"><button data-ds="st">Statistiques</button><button data-ds="hl">Historique</button><button data-ds="hg">Fiche de partie</button></div><button class="skdanger">Effacer des données…</button>`:''}<div class="skv">version ${APPV}</div>`;if(p.style.top)p.style.top=Math.max(12,Math.min(parseFloat(p.style.top),innerHeight-p.offsetHeight-12))+'px'};
   const colMenu=()=>{const C=colGet(),dot=v=>`<i style="background:${v}"></i>`;return `<button class="crow cmain"><span>Apparence de l'appli</span><b>${dot(colAcc())}${dot(C.ol==='acc'?colAcc():C.ol)}${dot(C.bg)}</b></button>`};
   draw();p.style.left=Math.max(12,(innerWidth-p.offsetWidth)/2)+'px';p.style.top=Math.max(12,Math.min(innerHeight-p.offsetHeight-12,e.currentTarget.getBoundingClientRect().bottom+10))+'px';
   p.addEventListener('click',ev=>{ev.stopPropagation();const go=ev.target.closest('.skgo');if(go){p.remove();$(go.dataset.go).dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
