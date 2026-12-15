@@ -3929,6 +3929,59 @@ html body #home#home#home#home#home#home#home#home#home#home#home .hs{font-famil
 #prof .prph{display:flex;justify-content:center;gap:10px;margin-top:-2px}
 #prof .prph button{border:0;border-radius:99px;padding:9px 16px;font:600 14px "Lbl",sans-serif;background:var(--m-cell,#ece5d3);color:var(--ink,#111);box-shadow:inset 0 0 0 2px var(--ol,#111)}
 #prof .prph button[data-photo-rm]{background:transparent;box-shadow:none;text-decoration:underline;color:var(--mute)}
+
+/* ===== lf-489 : page « À quoi on joue ? » ===== */
+#gPick{display:none}
+html body #setup#setup.b2.p0>:not(.sh):not(#gPick){display:none!important}
+html body #setup#setup.b2.p0>#gPick{--ts:min(calc((100vw - 12vw - 14px)/2),calc((100dvh - var(--sat,0px) - var(--sab,0px) - 230px)/3));
+  display:grid!important;grid-template-columns:repeat(2,var(--ts));justify-content:center;gap:14px;margin:auto 0;padding:6px 0 14px}
+#gPick.gpin{animation:gpin .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes gpin{from{opacity:0;translate:-8% 0}to{opacity:1;translate:0 0}}
+#gPick .gpq{grid-column:1/-1;order:-2;margin:0 0 6px;text-align:center;font:400 clamp(26px,8.6vw,40px)/1.05 "Fun",sans-serif;color:var(--ink,#111);letter-spacing:.005em}
+#gPick .gpc{order:var(--o);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;aspect-ratio:1;border-radius:28%;
+  background:var(--gc);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#gPick .gpc:active{transform:scale(.96)}
+#gPick .gph{display:flex;flex-direction:column;align-items:center;gap:calc(var(--ts)*.08)}
+#gPick .gpn{font:400 calc(var(--ts)*.19)/1 "Fun",sans-serif;letter-spacing:.005em;white-space:nowrap}
+#gPick .gpb{width:calc(var(--ts)*.42);height:calc(var(--ts)*.42);overflow:visible}
+#gPick .gpr,#gPick .gpgo{display:none}
+/* jeu ouvert : grande case en haut, les autres en pastilles */
+#gPick.open{margin:6px 0 auto!important;gap:12px!important}
+#gPick.open .gpc{aspect-ratio:auto;height:calc(var(--ts)*.36);min-height:54px;border-radius:99px;flex-direction:row;justify-content:flex-start;padding:0 0 0 calc(var(--ts)*.15);color:var(--ink,#111)}
+#gPick.open .gpc .gph{flex-direction:row;gap:10px}
+#gPick.open .gpc .gpn{font-size:min(calc(var(--ts)*.15),24px)}
+#gPick.open .gpc .gpb{width:min(calc(var(--ts)*.2),34px);height:min(calc(var(--ts)*.2),34px)}
+#gPick.open .gpc.big{order:-1;grid-column:1/-1;height:auto;border-radius:44px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:24px 22px 22px;gap:14px;color:var(--ink,#111)}
+#gPick .gpc.big .gph{flex-direction:row;justify-content:space-between;align-items:center}
+#gPick .gpc.big .gpn{font-size:min(15vw,62px)}
+#gPick .gpc.big .gpb{width:min(19vw,76px);height:min(19vw,76px)}
+#gPick .gpc.big .gpr{display:block;font:700 15px/1.3 "Lbl",-apple-system,sans-serif}
+#gPick .gpc.big .gpgoal{margin:0 0 8px;font:800 19px/1.2 "Lbl",-apple-system,sans-serif}
+#gPick .gpc.big .gpr ul{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:7px}
+#gPick .gpc.big .gpr li{padding-left:2px}
+#gPick .gpc.big .gpr b,#gPick .gpc.big .gpr strong{font-weight:800}
+#gPick .gpc.big .gpgo{display:block;align-self:center;margin-top:4px;padding:13px 34px;border-radius:99px;background:#fff;color:#111;font:400 24px/1 "Fun",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#gPick .gpc.big .gpgo:active{transform:scale(.95)}
+html.night #gPick .gpq{color:#f2f4f8}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.25,1)}
+
+/* lf-489 : polices et tailles de la page de choix (le menu force « inherit » partout) */
+html body #setup #gPick .gpq,html body #setup #gPick .gpn,html body #setup #gPick .gpgo{font-family:"FunTxt","Fun",sans-serif!important;font-weight:400!important}
+#gPick .gpc.big{padding-bottom:min(18px,2dvh)!important}
+html body #setup #gPick .gpr,html body #setup #gPick .gpr *{font-family:"Lbl",-apple-system,sans-serif!important}
+#gPick .gpn{font-size:calc(var(--ts)*.17)!important}
+#gPick .gpq{font-size:min(9vw,4.6dvh)!important}
+#gPick.open .gpc{height:min(calc(var(--ts)*.34),6.4dvh)!important;min-height:44px!important;padding:0 10px 0 16px!important}
+#gPick.open .gpc .gph{gap:8px!important}
+#gPick.open .gpc .gpn{font-size:min(calc(var(--ts)*.12),20px,3dvh)!important}
+#gPick.open .gpc .gpb{width:min(calc(var(--ts)*.16),28px,4.2dvh)!important;height:min(calc(var(--ts)*.16),28px,4.2dvh)!important;flex:none}
+#gPick.open .gpc.big{height:auto!important;padding:min(22px,2.6dvh) 20px min(20px,2.4dvh)!important;gap:min(12px,1.4dvh)!important}
+#gPick .gpc.big .gpn{font-size:min(13vw,6.6dvh)!important}
+#gPick .gpc.big .gpb{width:min(16vw,8dvh)!important;height:min(16vw,8dvh)!important}
+#gPick .gpc.big .gpr{font-size:min(14.5px,1.8dvh)!important;line-height:1.28!important}
+#gPick .gpc.big .gpgoal{font-size:min(18px,2.25dvh)!important;margin-bottom:min(8px,1dvh)!important}
+#gPick .gpc.big .gpr ul{gap:min(6px,.7dvh)!important}
+#gPick .gpc.big .gpgo{font-size:min(23px,2.9dvh)!important;padding:min(12px,1.5dvh) 32px!important}
 </style>
 </head>
 <body>
@@ -3964,6 +4017,7 @@ html body #home#home#home#home#home#home#home#home#home#home#home .hs{font-famil
 
 <section id="setup" class="screen b2">
   <div class="sh"><button class="circ" id="sBack" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1>Nouvelle partie</h1></div>
+  <div id="gPick" class="gpick"></div>
 
   <div class="seg gamepick" id="segGame"><button data-v="cricket">Cricket</button><button data-v="x01">501</button><button data-v="bar">Mini jeux</button></div>
   <div class="seg gamepick barpick" id="segBar"><button data-v="killer">Killer</button><button data-v="clock">L'horloge</button><button data-v="shanghai">Shanghai</button><button data-v="halveit">Halve-it</button></div>
@@ -5344,7 +5398,7 @@ $('segGame').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)setGam
 $('segBar').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){haptic();SFX.ui();setGame(v)}});
 /* glisser le doigt vers la gauche / la droite sur la page des règles : jeu suivant / précédent */
 {let sx=null,sy=0,st=0;const SU0=$('setup');
- SU0.addEventListener('touchstart',e=>{if(SU0.classList.contains('p2')||e.touches.length>1){sx=null;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=performance.now()},{passive:true});
+ SU0.addEventListener('touchstart',e=>{if(SU0.classList.contains('p2')||SU0.classList.contains('p0')||e.touches.length>1){sx=null;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=performance.now()},{passive:true});
  SU0.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&performance.now()-st<700){const i=GAMES.indexOf(S.game)+(dx<0?1:-1);if(i>=0&&i<GAMES.length){haptic();SFX.ui();setGame(GAMES[i])}}},{passive:true});}
 $('segLives').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){S.klives=+v;store.set(K_S,S);renderSetup()}});
@@ -6596,6 +6650,41 @@ function optHelp(){document.querySelectorAll('#setup .opt').forEach(o=>{const sg
 document.getElementById('setup').addEventListener('click',()=>setTimeout(()=>{optHelp();fitP2()},30));
 {const _rs=renderSetup;renderSetup=function(){const r=_rs.apply(this,arguments);try{optHelp()}catch(e){}requestAnimationFrame(fitP2);return r}}
 {const _show=show;show=function(id){if(id==='setup'&&!SU.classList.contains('on'))setupPage(1);_show(id)}}
+/* ===== lf-489 : page « À quoi on joue ? » — cases colorées ; toucher un jeu = sa case s'agrandit (but + 3 règles + « On y va ! »),
+   les autres jeux passent en pastilles dessous. Aucune mesure en boucle : tailles en CSS seulement. ===== */
+const GPK={cricket:'#4d7cfe',x01:'#ef4c4c',killer:'#ffc23d',clock:'#9b72f0',shanghai:'#ff8a3d',halveit:'#2fbf8f'};
+const GPI=(()=>{const K='#111',W='#fff',Y='#ffd23f',R='#ff4d5e',sw=3.4,
+  B=(d,f=W)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`,
+  L=(d,w=sw)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,
+  C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`,
+  RR=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`,
+  T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fun,sans-serif" font-size="13" fill="${K}">${t}</text>`,
+  heart='M24 41L8.5 26a9 9 0 0 1 15.5-9.5A9 9 0 0 1 39.5 26z';
+  return{cricket:B(C(24,24,17))+L('M15 15l18 18M33 15L15 33',5),
+   x01:B('M8 36l20-20 5 5-20 20z')+B('M27 17l3-12 13 13-12 3z',Y)+L('M9 40l-5 5',4),
+   killer:B(heart,R)+'<path d="M17 21a5 5 0 0 1 5-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+   clock:B(C(24,24,18))+L('M24 24V12M24 24l8 5',3.6)+`<circle cx="24" cy="24" r="3" fill="${K}"/>`,
+   shanghai:B(RR(3,12,13,26,4))+B(RR(17.5,12,13,26,4),'#ffb36b')+B(RR(32,12,13,26,4),Y)+T(9.5,30,'S')+T(24,30,'D')+T(38.5,30,'T'),
+   halveit:B('M22 6a18 18 0 0 0 0 36z',Y)+B('M27 6a18 18 0 0 1 0 36z')}})();
+let GPO=null;
+function gpRules(){const R=$('gRules');if(!R)return'';const goal=R.querySelector(':scope>.rgoal'),rp=[...R.querySelectorAll(':scope>.rp')].slice(0,3);
+  const gt=goal?goal.cloneNode(true):null;if(gt){const f=gt.firstElementChild;if(f&&/but/i.test(f.textContent))f.remove()}
+  return`<p class="gpgoal">${gt?gt.innerHTML.trim():''}</p><ul>${rp.map(x=>`<li>${x.innerHTML}</li>`).join('')}</ul>`}
+function gpRender(){const P=$('gPick');if(!P)return;
+  if(!P.children.length)P.innerHTML='<h2 class="gpq">À quoi on joue ?</h2>'+GAMES.map((g,i)=>`<div class="gpc" role="button" tabindex="0" data-g="${g}" style="--gc:${GPK[g]};--o:${i*2};view-transition-name:gp-${g}">
+    <div class="gph"><span class="gpn">${GNAME[g]}</span><svg class="gpb" viewBox="0 0 48 48" aria-hidden="true">${GPI[g]}</svg></div><div class="gpr"></div><span class="gpgo" role="button">On y va ! →</span></div>`).join('');
+  P.classList.toggle('open',!!GPO);
+  P.querySelectorAll('.gpc').forEach(c=>{const big=c.dataset.g===GPO;c.classList.toggle('big',big);const r=c.querySelector('.gpr');r.innerHTML=big?gpRules():''})}
+const gpVT=f=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(f);else f()};
+function gpEnter(anim){GPO=null;SU.classList.remove('p2','pp');SU.classList.add('p0');SU.querySelector('.sh h1').textContent='Nouvelle partie';$('ppick').classList.remove('on');gpRender();SU.scrollTop=0;
+  if(anim){const P=$('gPick');P.classList.remove('gpin');void P.offsetWidth;P.classList.add('gpin')}}
+$('gPick').addEventListener('click',e=>{const c=e.target.closest('.gpc');if(!c)return;const g=c.dataset.g;haptic();SFX.ui();
+  if(e.target.closest('.gpgo')){SU.classList.remove('p0');setupPage(1,1);return}
+  gpVT(()=>{if(GPO===g)GPO=null;else{GPO=g;if(g!==S.game)setGame(g)}gpRender();SU.scrollTop=0})});
+{const _s0=show;show=function(id){const fresh=id==='setup'&&!SU.classList.contains('on');const r=_s0.apply(this,arguments);if(fresh)gpEnter();return r}}
+$('sBack').addEventListener('click',e=>{if(SU.classList.contains('p0')||SU.classList.contains('p2')||SU.classList.contains('pp'))return;
+  e.stopImmediatePropagation();haptic();SFX.back();gpEnter(1)},true);
+
 $('go').addEventListener('click',e=>{if(!SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.ui();setupPage(2,1)}},true);
 $('sBack').addEventListener('click',e=>{if(SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.back();setupPage(1,1)}},true);
 /* panneau « Ajouter un joueur » ouvert : on laisse de la place sous la liste */
