@@ -7669,7 +7669,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-488';   // à changer avec VERSION dans sw.js
+const APPV='lf-492';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8847,7 +8847,8 @@ function css1(p){let s='';const I='!important;';
   if(p.x||p.y)s+=`translate:${p.x||0}px ${p.y||0}px${I}`;
   if(p.rot)s+=`rotate:${p.rot}deg${I}`;
   if(p.nc&&!p.svg)s+=`border-color:transparent${I}box-shadow:none${I}outline:none${I}`;
-  if(p.ow&&!p.svg&&!p.img)s+=`outline:${p.ow}px solid ${p.oc||'#ffffff'}${I}outline-offset:-${p.ow}px${I}`;
+  if(p.bd&&!p.svg){if(p.ow!=null)s+=`border-width:${p.ow}px${I}border-style:solid${I}`;if(p.oc)s+=`border-color:${p.oc}${I}`}
+  else if(p.ow&&!p.svg&&!p.img)s+=`outline:${p.ow}px solid ${p.oc||'#ffffff'}${I}outline-offset:-${p.ow}px${I}`;
   if(p.ow&&p.img){const c=p.oc||'#fff',w=p.ow;s+=`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})${I}`}
   if(p.r!=null)s+=`border-radius:${p.r}px${I}`;
   if(p.op!=null&&p.op!==1)s+=`opacity:${p.op}${I}`;
@@ -8855,7 +8856,8 @@ function css1(p){let s='';const I='!important;';
   return s}
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
   st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
-    if(p.svg&&(p.ow||p.nc||p.oc))o+=`\n${SP}${k},${SP}${k} *{${p.nc&&!p.ow?'stroke:none!important;':`stroke:${p.oc||'#000'}!important;stroke-width:${p.ow||2}px!important;stroke-linejoin:round!important;stroke-linecap:round!important;`}}`;return o}).join('\n')}
+    if(p.svg&&(p.ow!=null||p.nc||p.oc)){const t=p.sa?`${SP}${k} [stroke]:not([stroke=none]):not([stroke="#fff"])`:`${SP}${k},${SP}${k} *`;
+      o+=`\n${t}{${p.nc&&p.ow==null?'stroke:none!important;':(p.oc?`stroke:${p.oc}!important;`:'')+(p.ow!=null?`stroke-width:${p.ow}px!important;`:'')+'stroke-linejoin:round!important;stroke-linecap:round!important;'}}`}return o}).join('\n')}
 apply();window.uedApply=apply;
 
 /* sélecteur : « tous les pareils » (balise + classes stables sous l'ancêtre à id) ou « celui-ci » (chemin exact) */
@@ -8874,10 +8876,12 @@ function nameOf(e){const t=(e.innerText||e.textContent||'').trim().replace(/\s+/
 /* ===== état ===== */
 let ON=false,EL=null,ALL=true,TAB='col',CT='c',HIST=[],box=null,P=null,raf=0;
 const sel=()=>EL?(ALL?selAll(EL):selOne(EL)):'';
+const sk1=()=>EL&&EL.querySelector&&EL.querySelector('[stroke]:not([stroke=none]):not([stroke="#fff"])');
+function cw0(){if(!EL)return 0;if(EL instanceof SVGElement){const x=sk1()||EL;return Math.round((parseFloat(getComputedStyle(x).strokeWidth)||0)*10)/10}return parseFloat(getComputedStyle(EL).borderTopWidth)||0}
 const cur=()=>RU[sel()]||{};
 function setP(k,v,live){const s=sel();if(!s)return;if(!live)HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift();
-  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement)p.svg=1;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
-  if(Object.keys(p).filter(x=>x!=='svg'&&x!=='img').length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
+  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement){p.svg=1;if(p.sa==null)p.sa=sk1()?1:0}else if(p.bd==null&&(k==='ow'||k==='oc'))p.bd=(parseFloat(getComputedStyle(EL).borderTopWidth)||0)>0?1:0;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
+  if(Object.keys(p).filter(x=>!['svg','img','sa','bd'].includes(x)).length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
 const snap=()=>{HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift()};
 function track(){cancelAnimationFrame(raf);const f=()=>{if(!ON)return;if(EL&&!EL.isConnected){try{const n=document.querySelector(sel());if(n)EL=n}catch(e){}}
     if(EL&&box){const r=EL.getBoundingClientRect();Object.assign(box.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'})}raf=requestAnimationFrame(f)};f()}
@@ -8893,15 +8897,20 @@ function body(){const p=cur(),cs=EL?getComputedStyle(EL):{};
     +`<div class="ueSeg">${[['','Comme avant'],['uppercase','MAJUSCULES'],['none','Normal']].map(([v,t])=>`<button data-tt="${v}" class="${(p.tt||'')===v?'on':''}">${t}</button>`).join('')}</div>`}
   if(TAB==='tai')return sl('sc','Taille',.2,3,.02,p.sc||1,'×')+sl('rot','Rotation',-45,45,1,p.rot||0,'°');
   if(TAB==='pla')return`<p class="ueH">Glisse l'élément avec le doigt, ou règle ici.</p>`+sl('x','Gauche ← → droite',-300,300,1,p.x||0,'')+sl('y','Haut ↑ ↓ bas',-400,400,1,p.y||0,'');
-  if(TAB==='con')return sl('ow','Épaisseur du contour',0,14,1,p.ow||0,' px')+sw('oc',p.oc)+sl('r','Arrondi des coins',0,80,1,p.r!=null?p.r:Math.round(parseFloat(cs.borderTopLeftRadius)||0),' px')
+  if(TAB==='con')return sl('ow','Épaisseur du contour',0,14,.5,p.ow!=null?p.ow:cw0(),' px')+sw('oc',p.oc)+sl('r','Arrondi des coins',0,80,1,p.r!=null?p.r:Math.round(parseFloat(cs.borderTopLeftRadius)||0),' px')
     +`<button class="ueMini ${p.nc?'on':''}" data-nc>${p.nc?'✓ ':''}Sans aucun contour d'origine</button>`;
+  if(TAB==='app'){const on=id=>{const e=document.getElementById(id);return e&&e.classList.contains('on')},game=on('game')||on('x01'),seg=(k,a)=>`<div class="ueSeg">${a.map(([v,t,c])=>`<button data-${k}="${v}" class="${c?'on':''}">${t}</button>`).join('')}</div>`;
+    return`<p class="ueH">Réglages de toute l'appli (en plus de l'élément choisi)</p><span class="ueS">Contours</span>${seg('ctr',[[1,'Avec',S.ctr!==false],[0,'Sans',S.ctr===false]])}<span class="ueS">Couleurs des joueurs</span>${seg('pc',[[1,'Oui',!S.pcolOff],[0,'Non',!!S.pcolOff]])}
+    <div class="ueGo"><button data-go="col">🎨 Couleurs de l'appli</button><button data-go="fN">Police des nombres</button><button data-go="fT">Police des textes</button>${game?'<button data-go="lay">Mise en page de ce jeu</button><button data-go="stu">✎ Studio de l\'écran de jeu</button>':''}${on('setup')?'<button data-go="mnu">⚙︎ Proportions du menu</button>':''}</div>
+    <span class="ueS">Régler un jeu sur une partie de démo</span><div class="ueGo">${[['ck2','Cricket 1v1'],['ck3','Cricket 3'],['ck4','Cricket 4'],['ck5','Cricket 5+'],['x2','501 1v1'],['xn','501 3+'],['kl','Killer 6'],['kl7','Killer 7+'],['clk','Horloge']].map(([d,t])=>`<button data-demo="${d}">${t}</button>`).join('')}</div>
+    <span class="ueS">Affichage des tableaux</span><div class="ueGo">${[['st','Statistiques'],['hl','Historique'],['hg','Fiche de partie']].map(([d,t])=>`<button data-disp="${d}">${t}</button>`).join('')}</div>`}
   if(TAB==='eff')return sl('op','Opacité',.1,1,.05,p.op!=null?p.op:1,'')+`<button class="ueMini ${p.sh?'on':''}" data-sh>${p.sh?'✓ ':''}Ombre portée</button>`;
   return''}
 function draw(){if(!P)return;const s=sel(),n=count(s);
   P.innerHTML=`<div class="ueTop"><b data-min title="Réduire / agrandir">▾ ${EL?nameOf(EL).replace(/</g,'&lt;'):''}</b>
     <div class="ueSc"><button data-all="1" class="${ALL?'on':''}">Tous${n>1&&ALL?' ('+n+')':''}</button><button data-all="0" class="${ALL?'':'on'}">Celui-ci</button></div>
     <button class="ueI" data-par title="Élément qui le contient">⬆︎</button><button class="ueI" data-undo title="Annuler">↶</button><button class="ueI ueOk" data-done>✓</button></div>
-    <div class="ueTabs">${[['col','Couleur'],['pol','Police'],['tai','Taille'],['pla','Place'],['con','Contour'],['eff','Effets']].map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div>
+    <div class="ueTabs">${[['col','Couleur'],['pol','Police'],['tai','Taille'],['pla','Place'],['con','Contour'],['eff','Effets'],['app','Appli']].map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div>
     <div class="ueB">${body()}</div>
     <div class="ueBot"><button data-rst>↺ Remettre cet élément</button>${blk()?'<button data-blk>Réglages du bloc</button>':''}<button data-rall>Tout réinitialiser</button></div>`;place()}
 const blk=()=>{if(!EL||typeof lyOpen!=='function')return null;const c=k=>EL.closest&&EL.closest(k);
@@ -8927,17 +8936,22 @@ function onP(ev){ev.stopPropagation();if(ev.target.closest('[data-min]')){P.clas
   if(d.all!=null){ALL=d.all==='1';draw();return}
   if(d.tab){TAB=d.tab;draw();return}
   if(d.ct){CT=d.ct;draw();return}
-  if(d.ck!=null&&d.c!=null){setP(d.ck,d.c||null);if(d.ck==='oc'&&d.c&&!cur().ow)setP('ow',3,1);draw();return}
+  if(d.ck!=null&&d.c!=null){setP(d.ck,d.c||null);if(d.ck==='oc'&&d.c&&cur().ow==null&&!cw0())setP('ow',3,1);draw();return}
   if('bgn' in d){setP('bg','none');draw();return}
   if(d.f!=null){setP('f',d.f||null);draw();return}
   if(d.tt!=null){setP('tt',d.tt||null);draw();return}
   if('nc' in d){setP('nc',cur().nc?null:1);draw();return}
   if('sh' in d){setP('sh',cur().sh?null:1);draw();return}
   if('rst' in d){snap();delete RU[sel()];if(!ALL);else delete RU[selOne(EL)];apply();save();draw();return}
+  if(d.ctr!=null){S.ctr=d.ctr==='1';store.set(K_S,S);try{lyApply();edApply();lyPlace();ftPlace()}catch(e){}try{dispatchEvent(new Event('resize'))}catch(e){}draw();return}
+  if(d.pc!=null){S.pcolOff=d.pc==='0';store.set(K_S,S);try{renderSetup()}catch(e){}try{applyTheme()}catch(e){}draw();return}
+  if(d.go){const g=d.go;exit();try{if(g==='col')colOpen();else if(g==='fN'||g==='fT')fcOpen(g);else if(g==='lay')lyOpen();else if(g==='stu')stuStart();else if(g==='mnu')mnOpen()}catch(e){}return}
+  if(d.demo){exit();try{demoStart(d.demo)}catch(e){}return}
+  if(d.disp){exit();try{dispOpen(d.disp)}catch(e){}return}
   if('blk' in d){const m=blk();exit();try{lyOpen(m)}catch(e){}return}
   if('rall' in d){if(t.dataset.sure){snap();RU={};apply();save();draw()}else{t.dataset.sure=1;t.textContent='Sûr ? Touche encore';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Tout réinitialiser'}},2500)}return}}
 let lastSnap=0;
-function onI(ev){const r=ev.target;if(r.type==='color'){if(performance.now()-lastSnap>800){snap();lastSnap=performance.now()}setP(r.dataset.ck,r.value,1);if(r.dataset.ck==='oc'&&!cur().ow)setP('ow',3,1);r.parentElement.style.background=r.value;return}
+function onI(ev){const r=ev.target;if(r.type==='color'){if(performance.now()-lastSnap>800){snap();lastSnap=performance.now()}setP(r.dataset.ck,r.value,1);if(r.dataset.ck==='oc'&&cur().ow==null&&!cw0())setP('ow',3,1);r.parentElement.style.background=r.value;return}
   if(r.type!=='range')return;if(performance.now()-lastSnap>800){snap();lastSnap=performance.now()}
   const k=r.dataset.k,v=+r.value;setP(k,v,1);const b=r.parentElement.querySelector('b');if(b){const s=+r.step;b.textContent=v.toFixed(s<1?(s<.1?2:1):0)+(b.textContent.match(/[×°]| px$/)||[''])[0]}}
 
@@ -9009,6 +9023,12 @@ html.uedOn *{-webkit-user-select:none!important;user-select:none!important}
 #uedP .ueL b{text-align:right;font-variant-numeric:tabular-nums;font-size:11px}
 #uedP .ueH{margin:2px 0 4px;font-size:11px;opacity:.8}
 #uedP .ueMini{margin:4px 4px 2px 0}
+#uedP .ueS{display:block;font-size:11px;opacity:.8;margin:6px 0 2px}
+#uedP .ueGo{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+/* lf-492 : les réglages graphiques sont tous dans l'appui long (onglet Appli) : on les retire des anciens menus */
+html body #setup .sh .mnbtn{display:none!important}
+#xpick.skinpick .skstu:not(.sksbx),#xpick.skinpick .skp:has(.skctr),#xpick.skinpick .skp:has([data-p]),#xpick.skinpick .cmain,#xpick.skinpick .skjeux,#xpick.skinpick .skdemo{display:none!important}
+#xpick.skinpick .skn::after{content:"✎ Couleurs, polices, tailles, contours : appui long sur n'importe quel élément";display:block;grid-column:1/-1;flex-basis:100%;font-size:12px;opacity:.7;margin-top:6px;text-align:center}
 #uedP .ueBot{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
 #uedP .ueBot button{flex:1 0 auto;font-size:11px;background:rgba(255,255,255,.08)}
 </style>
