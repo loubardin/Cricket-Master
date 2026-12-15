@@ -3963,6 +3963,19 @@ html body #setup#setup.b2.p0>#gPick{--ts:min(calc((100vw - 12vw - 14px)/2),calc(
 #gPick .gpc.big .gpgo{display:block;align-self:center;margin-top:4px;padding:13px 34px;border-radius:99px;background:#fff;color:#111;font:400 24px/1 "Fun",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 #gPick .gpc.big .gpgo:active{transform:scale(.95)}
 html.night #gPick .gpq{color:#f2f4f8}
+/* lf-493 : animations de lf-471 rétablies — cases qui flottent, aplats qui dépassent du trait et bougent, traits qui bouillonnent */
+#gPick .gpb .gfl>path{transform-box:fill-box;transform-origin:center;scale:1.12}
+@keyframes gpFl{0%,100%{transform:translate(0,0)}25%{transform:translate(1.8px,-1.2px)}50%{transform:translate(-1.2px,1.8px)}75%{transform:translate(-1.8px,-1.4px)}}
+@keyframes gpFloat{0%,100%{translate:0 0;rotate:0deg;scale:1}25%{translate:2.5px -4px;rotate:.9deg;scale:1.015}50%{translate:-1px -6px;rotate:-.7deg;scale:1.005}75%{translate:-2.5px -2px;rotate:.5deg;scale:1.02}}
+@media (prefers-reduced-motion:no-preference){
+ html:not(.noanim) #gPick .gpb .gfl{animation:gpFl 2.6s ease-in-out infinite}
+ html:not(.noanim) #gPick:not(.open) .gpc{animation:gpFloat 3.4s ease-in-out infinite}
+ html:not(.noanim) #gPick .gpc:nth-of-type(1){animation-duration:4.2s}html:not(.noanim) #gPick .gpc:nth-of-type(2){animation-duration:3.6s;animation-direction:reverse;animation-delay:-.6s}
+ html:not(.noanim) #gPick .gpc:nth-of-type(3){animation-duration:4.8s;animation-delay:-1.3s}html:not(.noanim) #gPick .gpc:nth-of-type(4){animation-duration:3.9s;animation-direction:reverse;animation-delay:-2s}
+ html:not(.noanim) #gPick .gpc:nth-of-type(5){animation-duration:4.5s;animation-direction:reverse;animation-delay:-2.6s}html:not(.noanim) #gPick .gpc:nth-of-type(6){animation-duration:3.3s;animation-delay:-.3s}
+ html:not(.noanim) #gPick .gpc:nth-of-type(even) .gfl{animation-direction:reverse;animation-duration:3.1s}html:not(.noanim) #gPick .gpc:nth-of-type(3n) .gfl{animation-duration:2.3s}
+}
+html.noanim #gPick .gboil{filter:none}
 ::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.25,1)}
 
 /* lf-489 : polices et tailles de la page de choix (le menu force « inherit » partout) */
@@ -6654,7 +6667,7 @@ document.getElementById('setup').addEventListener('click',()=>setTimeout(()=>{op
    les autres jeux passent en pastilles dessous. Aucune mesure en boucle : tailles en CSS seulement. ===== */
 const GPK={cricket:'#4d7cfe',x01:'#ef4c4c',killer:'#ffc23d',clock:'#9b72f0',shanghai:'#ff8a3d',halveit:'#2fbf8f'};
 const GPI=(()=>{const K='#111',W='#fff',Y='#ffd23f',R='#ff4d5e',sw=3.4,
-  B=(d,f=W)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`,
+  B=(d,f=W)=>`<g class="gfl"><path d="${d}" fill="${f}"/></g><path d="${d}" fill="none" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`,
   L=(d,w=sw)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,
   C=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`,
   RR=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}z`,
@@ -6672,7 +6685,7 @@ function gpRules(){const R=$('gRules');if(!R)return'';const goal=R.querySelector
   return`<p class="gpgoal">${gt?gt.innerHTML.trim():''}</p><ul>${rp.map(x=>`<li>${x.innerHTML}</li>`).join('')}</ul>`}
 function gpRender(){const P=$('gPick');if(!P)return;
   if(!P.children.length)P.innerHTML='<h2 class="gpq">À quoi on joue ?</h2>'+GAMES.map((g,i)=>`<div class="gpc" role="button" tabindex="0" data-g="${g}" style="--gc:${GPK[g]};--o:${i*2};view-transition-name:gp-${g}">
-    <div class="gph"><span class="gpn">${GNAME[g]}</span><svg class="gpb" viewBox="0 0 48 48" aria-hidden="true">${GPI[g]}</svg></div><div class="gpr"></div><span class="gpgo" role="button">On y va ! →</span></div>`).join('');
+    <div class="gph"><span class="gpn">${GNAME[g]}</span><svg class="gpb" viewBox="0 0 48 48" aria-hidden="true"><defs><filter id="gpb-${g}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="1" seed="1"><animate attributeName="seed" values="1;4;7" dur=".75s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs><g class="gboil" filter="url(#gpb-${g})">${GPI[g]}</g></svg></div><div class="gpr"></div><span class="gpgo" role="button">On y va ! →</span></div>`).join('');
   P.classList.toggle('open',!!GPO);
   P.querySelectorAll('.gpc').forEach(c=>{const big=c.dataset.g===GPO;c.classList.toggle('big',big);const r=c.querySelector('.gpr');r.innerHTML=big?gpRules():''})}
 const gpVT=f=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(f);else f()};
@@ -7669,7 +7682,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-492';   // à changer avec VERSION dans sw.js
+const APPV='lf-493';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8856,6 +8869,8 @@ function css1(p){let s='';const I='!important;';
   return s}
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
   st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
+    if(p.fz!=null||p.fx||p.fy)o+=`\n${SP}${k} .gfl>path{${p.fz!=null?`scale:${p.fz}!important;`:''}${p.fx||p.fy?`translate:${p.fx||0}px ${p.fy||0}px!important;`:''}}`;
+    if(p.na)o+=`\n${SP}${k},${SP}${k} *{animation:none!important}\n${SP}${k} .gboil,${SP}${k}.gboil{filter:none!important}`;
     if(p.svg&&(p.ow!=null||p.nc||p.oc)){const t=p.sa?`${SP}${k} [stroke]:not([stroke=none]):not([stroke="#fff"])`:`${SP}${k},${SP}${k} *`;
       o+=`\n${t}{${p.nc&&p.ow==null?'stroke:none!important;':(p.oc?`stroke:${p.oc}!important;`:'')+(p.ow!=null?`stroke-width:${p.ow}px!important;`:'')+'stroke-linejoin:round!important;stroke-linecap:round!important;'}}`}return o}).join('\n')}
 apply();window.uedApply=apply;
@@ -8898,13 +8913,13 @@ function body(){const p=cur(),cs=EL?getComputedStyle(EL):{};
   if(TAB==='tai')return sl('sc','Taille',.2,3,.02,p.sc||1,'×')+sl('rot','Rotation',-45,45,1,p.rot||0,'°');
   if(TAB==='pla')return`<p class="ueH">Glisse l'élément avec le doigt, ou règle ici.</p>`+sl('x','Gauche ← → droite',-300,300,1,p.x||0,'')+sl('y','Haut ↑ ↓ bas',-400,400,1,p.y||0,'');
   if(TAB==='con')return sl('ow','Épaisseur du contour',0,14,.5,p.ow!=null?p.ow:cw0(),' px')+sw('oc',p.oc)+sl('r','Arrondi des coins',0,80,1,p.r!=null?p.r:Math.round(parseFloat(cs.borderTopLeftRadius)||0),' px')
-    +`<button class="ueMini ${p.nc?'on':''}" data-nc>${p.nc?'✓ ':''}Sans aucun contour d'origine</button>`;
+    +(EL&&EL.querySelector&&EL.querySelector('.gfl')?`<span class="ueS">Fond du dessin</span>`+sl('fz','Fond qui dépasse du trait',.6,1.6,.02,p.fz!=null?p.fz:(parseFloat(getComputedStyle(EL.querySelector('.gfl>path')).scale)||1),'×')+sl('fx','Fond décalé ← →',-8,8,.5,p.fx||0,'')+sl('fy','Fond décalé ↑ ↓',-8,8,.5,p.fy||0,''):'')+`<button class="ueMini ${p.nc?'on':''}" data-nc>${p.nc?'✓ ':''}Sans aucun contour d'origine</button>`;
   if(TAB==='app'){const on=id=>{const e=document.getElementById(id);return e&&e.classList.contains('on')},game=on('game')||on('x01'),seg=(k,a)=>`<div class="ueSeg">${a.map(([v,t,c])=>`<button data-${k}="${v}" class="${c?'on':''}">${t}</button>`).join('')}</div>`;
     return`<p class="ueH">Réglages de toute l'appli (en plus de l'élément choisi)</p><span class="ueS">Contours</span>${seg('ctr',[[1,'Avec',S.ctr!==false],[0,'Sans',S.ctr===false]])}<span class="ueS">Couleurs des joueurs</span>${seg('pc',[[1,'Oui',!S.pcolOff],[0,'Non',!!S.pcolOff]])}
     <div class="ueGo"><button data-go="col">🎨 Couleurs de l'appli</button><button data-go="fN">Police des nombres</button><button data-go="fT">Police des textes</button>${game?'<button data-go="lay">Mise en page de ce jeu</button><button data-go="stu">✎ Studio de l\'écran de jeu</button>':''}${on('setup')?'<button data-go="mnu">⚙︎ Proportions du menu</button>':''}</div>
     <span class="ueS">Régler un jeu sur une partie de démo</span><div class="ueGo">${[['ck2','Cricket 1v1'],['ck3','Cricket 3'],['ck4','Cricket 4'],['ck5','Cricket 5+'],['x2','501 1v1'],['xn','501 3+'],['kl','Killer 6'],['kl7','Killer 7+'],['clk','Horloge']].map(([d,t])=>`<button data-demo="${d}">${t}</button>`).join('')}</div>
     <span class="ueS">Affichage des tableaux</span><div class="ueGo">${[['st','Statistiques'],['hl','Historique'],['hg','Fiche de partie']].map(([d,t])=>`<button data-disp="${d}">${t}</button>`).join('')}</div>`}
-  if(TAB==='eff')return sl('op','Opacité',.1,1,.05,p.op!=null?p.op:1,'')+`<button class="ueMini ${p.sh?'on':''}" data-sh>${p.sh?'✓ ':''}Ombre portée</button>`;
+  if(TAB==='eff')return sl('op','Opacité',.1,1,.05,p.op!=null?p.op:1,'')+`<button class="ueMini ${p.sh?'on':''}" data-sh>${p.sh?'✓ ':''}Ombre portée</button><span class="ueS">Animation</span><div class="ueSeg"><button data-na="0" class="${p.na?'':'on'}">Bouge</button><button data-na="1" class="${p.na?'on':''}">Fixe</button></div>`;
   return''}
 function draw(){if(!P)return;const s=sel(),n=count(s);
   P.innerHTML=`<div class="ueTop"><b data-min title="Réduire / agrandir">▾ ${EL?nameOf(EL).replace(/</g,'&lt;'):''}</b>
@@ -8941,6 +8956,7 @@ function onP(ev){ev.stopPropagation();if(ev.target.closest('[data-min]')){P.clas
   if(d.f!=null){setP('f',d.f||null);draw();return}
   if(d.tt!=null){setP('tt',d.tt||null);draw();return}
   if('nc' in d){setP('nc',cur().nc?null:1);draw();return}
+  if(d.na!=null){setP('na',d.na==='1'?1:null);draw();return}
   if('sh' in d){setP('sh',cur().sh?null:1);draw();return}
   if('rst' in d){snap();delete RU[sel()];if(!ALL);else delete RU[selOne(EL)];apply();save();draw();return}
   if(d.ctr!=null){S.ctr=d.ctr==='1';store.set(K_S,S);try{lyApply();edApply();lyPlace();ftPlace()}catch(e){}try{dispatchEvent(new Event('resize'))}catch(e){}draw();return}
