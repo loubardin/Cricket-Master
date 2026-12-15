@@ -8846,14 +8846,16 @@ function css1(p){let s='';const I='!important;';
   if(p.sc&&p.sc!==1)s+=`scale:${p.sc}${I}`;
   if(p.x||p.y)s+=`translate:${p.x||0}px ${p.y||0}px${I}`;
   if(p.rot)s+=`rotate:${p.rot}deg${I}`;
-  if(p.nc)s+=`border-color:transparent${I}box-shadow:none${I}outline:none${I}`;
-  if(p.ow)s+=`outline:${p.ow}px solid ${p.oc||'#ffffff'}${I}outline-offset:-${p.ow}px${I}`+(p.svg?`stroke:${p.oc||'#fff'}${I}stroke-width:${p.ow}px${I}`:'');
+  if(p.nc&&!p.svg)s+=`border-color:transparent${I}box-shadow:none${I}outline:none${I}`;
+  if(p.ow&&!p.svg&&!p.img)s+=`outline:${p.ow}px solid ${p.oc||'#ffffff'}${I}outline-offset:-${p.ow}px${I}`;
+  if(p.ow&&p.img){const c=p.oc||'#fff',w=p.ow;s+=`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})${I}`}
   if(p.r!=null)s+=`border-radius:${p.r}px${I}`;
   if(p.op!=null&&p.op!==1)s+=`opacity:${p.op}${I}`;
   if(p.sh)s+=`box-shadow:0 6px 18px rgba(0,0,0,.5)${I}text-shadow:0 2px 6px rgba(0,0,0,.55)${I}`;
   return s}
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
-  st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);return b?`${SP}${k}{${b}}`:''}).join('\n')}
+  st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
+    if(p.svg&&(p.ow||p.nc||p.oc))o+=`\n${SP}${k},${SP}${k} *{${p.nc&&!p.ow?'stroke:none!important;':`stroke:${p.oc||'#000'}!important;stroke-width:${p.ow||2}px!important;stroke-linejoin:round!important;stroke-linecap:round!important;`}}`;return o}).join('\n')}
 apply();window.uedApply=apply;
 
 /* sélecteur : « tous les pareils » (balise + classes stables sous l'ancêtre à id) ou « celui-ci » (chemin exact) */
@@ -8874,8 +8876,8 @@ let ON=false,EL=null,ALL=true,TAB='col',CT='c',HIST=[],box=null,P=null,raf=0;
 const sel=()=>EL?(ALL?selAll(EL):selOne(EL)):'';
 const cur=()=>RU[sel()]||{};
 function setP(k,v,live){const s=sel();if(!s)return;if(!live)HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift();
-  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement)p.svg=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
-  if(Object.keys(p).filter(x=>x!=='svg').length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
+  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement)p.svg=1;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
+  if(Object.keys(p).filter(x=>x!=='svg'&&x!=='img').length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
 const snap=()=>{HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift()};
 function track(){cancelAnimationFrame(raf);const f=()=>{if(!ON)return;if(EL&&!EL.isConnected){try{const n=document.querySelector(sel());if(n)EL=n}catch(e){}}
     if(EL&&box){const r=EL.getBoundingClientRect();Object.assign(box.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'})}raf=requestAnimationFrame(f)};f()}
@@ -8906,6 +8908,7 @@ const blk=()=>{if(!EL||typeof lyOpen!=='function')return null;const c=k=>EL.clos
   if(c('#scores')||c('#xplayers')||c('#pkl .cards'))return'pl';if(c('#grid')||c('#xkeys'))return'nb';if(c('#fMode'))return'bas';return null};
 
 function select(e){if(!e||e===document.body||e===document.documentElement)return;if(e.nodeType!==1)e=e.parentElement;
+  if(e instanceof SVGElement&&!/^(svg|text|tspan)$/.test(tag(e))&&e.closest('svg'))e=e.closest('svg');
   EL=e;ALL=true;draw()}
 function enter(e){if(ON){select(e);return}ON=true;HIST=[];document.documentElement.classList.add('uedOn');
   box=document.createElement('div');box.id='uedBox';document.body.append(box);
