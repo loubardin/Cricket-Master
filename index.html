@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-497';   // à changer avec VERSION dans sw.js
+const APPV='lf-498';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8874,10 +8874,17 @@ function css1(p){let s='';const I='!important;';
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
   st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
     if(/^#gPick\b/.test(k)&&p.tz>1){const P='html body#_b'.replace('#_b','')+':not(#_u)'.repeat(18);o+=`\n${P} #gPick.open .gpc:not(.big) ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.12)}!important}\n${P} #gPick .gpc.big ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.2)}!important}`}   // dans les pastilles et la grande case, la taille suit mais sans déborder
-    if(p.fz!=null||p.fx||p.fy)o+=`\n${SP}${k} .gfl>path{${p.fz!=null?`scale:${p.fz}!important;`:''}${p.fx||p.fy?`translate:${p.fx||0}px ${p.fy||0}px!important;`:''}}`;
+    if(p.fz!=null||p.fx||p.fy)o+=`\n${SP}${k} .gfl>path{scale:none!important;translate:none!important}`;   // lf-498 : le fond est réglé par l'attribut transform (Safari ne suit pas scale/translate CSS dans un dessin filtré)
     if(p.na)o+=`\n${SP}${k},${SP}${k} *{animation:none!important}\n${SP}${k} .gboil,${SP}${k}.gboil{filter:none!important}`;
     if(p.svg&&(p.ow!=null||p.nc||p.oc)){const t=p.sa?`${SP}${k} [stroke]:not([stroke=none]):not([stroke="#fff"])`:`${SP}${k},${SP}${k} *`;
       o+=`\n${t}{${p.nc&&p.ow==null?'stroke:none!important;':(p.oc?`stroke:${p.oc}!important;`:'')+(p.ow!=null?`stroke-width:${p.ow}px!important;`:'')+'stroke-linejoin:round!important;stroke-linecap:round!important;'}}`}return o}).join('\n')}
+/* fond des dessins : transform SVG posé directement sur chaque aplat (centre de l'aplat, décalage en unités du dessin) */
+function svgFill(){for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;let L=[];try{L=document.querySelectorAll(k+' .gfl>path')}catch(e){continue}
+  L.forEach(x=>{try{const b=x.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,z=p.fz!=null?p.fz:1.12;
+    x.setAttribute('transform',`translate(${(p.fx||0)+cx} ${(p.fy||0)+cy}) scale(${z}) translate(${-cx} ${-cy})`);x.dataset.ued=1}catch(e){}})}
+  document.querySelectorAll('.gfl>path[data-ued]').forEach(x=>{let on=false;for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;try{if(x.matches(k+' .gfl>path')){on=true;break}}catch(e){}}if(!on){x.removeAttribute('transform');delete x.dataset.ued}})}
+{const _a=apply;apply=function(){_a();try{svgFill()}catch(e){}}}
+try{const _g=gpRender;gpRender=function(){const r=_g.apply(this,arguments);try{svgFill()}catch(e){}return r}}catch(e){}
 apply();window.uedApply=apply;
 
 /* sélecteur : « tous les pareils » (balise + classes stables sous l'ancêtre à id) ou « celui-ci » (chemin exact) */
