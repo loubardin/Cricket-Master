@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-494';   // à changer avec VERSION dans sw.js
+const APPV='lf-495';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8839,6 +8839,7 @@ document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.c
 (()=>{
 const KEY='darts.edit.v1',Q=s=>document.querySelector(s);
 let RU={};try{RU=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){RU={}}
+try{let ch=0;for(const k of Object.keys(RU))if(/^#gPick[ >]/.test(k)){const n=k.replace(/^#gPick/,'#gPick:not(.open)');RU[n]=Object.assign({},RU[n]||{},RU[k]);delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}};
 const SP='html body'+':not(#_u)'.repeat(16)+' ';
 const FONTS=[['Fun','Pop'],['FunTxt','Ronde'],['FunL','Titre'],['Lbl','Étiquette'],['UI','Appli'],['Lexend','Lexend'],['-apple-system','Système'],['Georgia','Serif'],['Courier New','Machine'],['Snell Roundhand','Plume']];
@@ -8876,8 +8877,13 @@ const cls=e=>[...(e.classList||[])].filter(c=>!VOL.test(c)&&!/\d/.test(c)&&/^[a-
 const tag=e=>e.tagName.toLowerCase().replace(/[^a-z0-9-]/g,'');
 const okId=id=>id&&/^[a-zA-Z][\w-]*$/.test(id)&&!/^(ued|_)/.test(id);
 function anc(e){for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)if(okId(a.id))return a;return null}
-function selAll(e){if(okId(e.id))return'#'+e.id;const a=anc(e),c=cls(e);return(a?'#'+a.id+' ':'')+tag(e)+c.map(x=>'.'+x).join('')}
-function selOne(e){const p=[];let x=e;while(x&&x!==document.body&&x.parentElement){if(okId(x.id)){p.unshift('#'+x.id);break}
+/* lf-495 : formes d'un même élément (case fermée / grande case ouverte / pastille) → chacune a ses propres réglages */
+const FORM=['big','open'],fm=x=>FORM.map(f=>x.classList.contains(f)?'.'+f:':not(.'+f+')').join('');
+function selAll(e){if(okId(e.id))return'#'+e.id+fm(e);const a=anc(e),c=cls(e),sg=[];
+  for(let x=e.parentElement;x&&x!==a&&x!==document.body;x=x.parentElement){const k=cls(x);if(!k.length)continue;const q='.'+k.join('.');
+    if(FORM.some(f=>x.classList.contains(f)||(a||document).querySelector(q+'.'+f)))sg.unshift(q+fm(x))}
+  return(a?'#'+a.id+fm(a)+' ':'')+(sg.length?sg.join(' ')+' ':'')+tag(e)+c.map(x=>'.'+x).join('')+fm(e)}
+function selOne(e){const p=[];let x=e;while(x&&x!==document.body&&x.parentElement){if(okId(x.id)){p.unshift('#'+x.id+fm(x));break}
   p.unshift(tag(x)+':nth-child('+([...x.parentElement.children].indexOf(x)+1)+')');x=x.parentElement}return p.join('>')}
 const count=s=>{try{return document.querySelectorAll(s).length}catch(e){return 0}};
 const NAME={button:'Bouton',input:'Champ',h1:'Titre',h2:'Titre',h3:'Titre',p:'Texte',span:'Texte',b:'Texte',i:'Texte',small:'Petit texte',img:'Image',svg:'Dessin',text:'Texte',div:'Case',section:'Zone',label:'Ligne',li:'Ligne',td:'Case',th:'Titre de colonne',canvas:'Dessin'};
