@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-499';   // à changer avec VERSION dans sw.js
+const APPV='lf-500';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8869,9 +8869,15 @@ function css1(p){let s='';const I='!important;';
   if(p.sc&&p.sc!==1)s+=`scale:${p.sc}${I}`;
   if(p.x||p.y)s+=`translate:${p.x||0}px ${p.y||0}px${I}`;
   if(p.rot)s+=`rotate:${p.rot}deg${I}`;
+  if(p.tx&&!p.svg){   // lf-500 : contour d'un texte = trait autour des lettres (pas de cadre)
+    if(p.nc)s+=`-webkit-text-stroke-width:0${I}text-shadow:none${I}`;
+    if(p.ow!=null)s+=`-webkit-text-stroke-width:${p.ow*2}px${I}paint-order:stroke fill${I}`;if(p.oc)s+=`-webkit-text-stroke-color:${p.oc}${I}`;
+    if(p.ow!=null||p.oc)s+=`outline:none${I}`}
+  else{
   if(p.nc&&!p.svg)s+=`border-color:transparent${I}box-shadow:none${I}outline:none${I}`;
   if(p.bd&&!p.svg){if(p.ow!=null)s+=`border-width:${p.ow}px${I}border-style:solid${I}`;if(p.oc)s+=`border-color:${p.oc}${I}`}
   else if(p.ow&&!p.svg&&!p.img)s+=`outline:${p.ow}px solid ${p.oc||'#ffffff'}${I}outline-offset:-${p.ow}px${I}`;
+  }
   if(p.ow&&p.img){const c=p.oc||'#fff',w=p.ow;s+=`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})${I}`}
   if(p.r!=null)s+=`border-radius:${p.r}px${I}`;
   if(p.op!=null&&p.op!==1)s+=`opacity:${p.op}${I}`;
@@ -8892,6 +8898,10 @@ function svgFill(){for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&
     x.setAttribute('transform',`translate(${(p.fx||0)+cx} ${(p.fy||0)+cy}) scale(${z}) translate(${-cx} ${-cy})`);x.dataset.ued=1}catch(e){}})}
   document.querySelectorAll('.gfl>path[data-ued]').forEach(x=>{let on=false;for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;try{if(x.matches(toCss(k)+' .gfl>path')){on=true;break}}catch(e){}}if(!on){x.removeAttribute('transform');delete x.dataset.ued}})}
 {const _a=apply;apply=function(){_a();try{svgFill()}catch(e){}}}
+function fixTx(){let ch=0;for(const [k,p] of Object.entries(RU)){if(p.tx!=null||p.svg||(p.ow==null&&!p.oc&&!p.nc))continue;let e=null;try{e=document.querySelector(toCss(k))}catch(_){}
+  if(!e)continue;const ol=RU[k];delete ol.bd;const st=Q('#uedSt'),t=st.textContent;st.textContent='';const tx=isTx(e);st.textContent=t;p.tx=tx?1:0;if(tx)p.bd=0;ch=1}
+  if(ch){apply();save()}}
+setTimeout(()=>{try{fixTx()}catch(e){}},1500);try{const _g2=gpRender;gpRender=function(){const r=_g2.apply(this,arguments);try{fixTx()}catch(e){}return r}}catch(e){}
 try{const _g=gpRender;gpRender=function(){const r=_g.apply(this,arguments);try{svgFill()}catch(e){}return r}}catch(e){}
 apply();window.uedApply=apply;
 
@@ -8917,10 +8927,11 @@ let ON=false,EL=null,ALL=true,TAB='col',CT='c',HIST=[],box=null,P=null,raf=0;
 const sel=()=>EL?(ALL?selAll(EL):selOne(EL)):'';
 const selF=()=>{const s=sel(),f=fo(EL);return f&&s?s+'@'+f:s};
 const sk1=()=>EL&&EL.querySelector&&EL.querySelector('[stroke]:not([stroke=none]):not([stroke="#fff"])');
-function cw0(){if(!EL)return 0;if(EL instanceof SVGElement){const x=sk1()||EL;return Math.round((parseFloat(getComputedStyle(x).strokeWidth)||0)*10)/10}return parseFloat(getComputedStyle(EL).borderTopWidth)||0}
+const isTx=e=>!!e&&!(e instanceof SVGElement)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&(()=>{const c=getComputedStyle(e);return(parseFloat(c.borderTopWidth)||0)===0&&(c.backgroundImage==='none')&&/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor)})();
+function cw0(){if(!EL)return 0;if(isTx(EL)&&!(RU[sel()]||{}).bd)return Math.round((parseFloat(getComputedStyle(EL).webkitTextStrokeWidth)||0)/2*10)/10;if(EL instanceof SVGElement){const x=sk1()||EL;return Math.round((parseFloat(getComputedStyle(x).strokeWidth)||0)*10)/10}return parseFloat(getComputedStyle(EL).borderTopWidth)||0}
 const cur=()=>Object.assign({},RU[sel()]||{},RU[selF()]||{});
 function setP(k,v,live){const s=GEO.includes(k)?selF():sel();if(!s)return;if(!live)HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift();
-  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement){p.svg=1;if(p.sa==null)p.sa=sk1()?1:0}else if(p.bd==null&&(k==='ow'||k==='oc'))p.bd=(parseFloat(getComputedStyle(EL).borderTopWidth)||0)>0?1:0;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
+  const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement){p.svg=1;if(p.sa==null)p.sa=sk1()?1:0}else if(p.tx==null&&(k==='ow'||k==='oc'||k==='nc')&&isTx(EL)){p.tx=1;p.bd=0}else if(!p.tx&&p.bd==null&&(k==='ow'||k==='oc'))p.bd=(parseFloat(getComputedStyle(EL).borderTopWidth)||0)>0?1:0;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
   if(Object.keys(p).filter(x=>!['svg','img','sa','bd'].includes(x)).length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
 const snap=()=>{HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift()};
 function track(){cancelAnimationFrame(raf);const f=()=>{if(!ON)return;if(EL&&!EL.isConnected){try{const n=document.querySelector(sel());if(n)EL=n}catch(e){}}
