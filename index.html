@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-498';   // à changer avec VERSION dans sw.js
+const APPV='lf-499';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8839,14 +8839,20 @@ document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.c
 (()=>{
 const KEY='darts.edit.v1',Q=s=>document.querySelector(s);
 let RU={};try{RU=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){RU={}}
-try{if(!localStorage.getItem('darts.edit.m496')){localStorage.setItem('darts.edit.m496','1');let ch=0;const base=Math.max(14,.17*Math.min((innerWidth*.88-14)/2,(innerHeight-300)/3));
-  for(const k of Object.keys(RU)){const n=k.replace(/:not\(\.(big|open)\)|\.(big|open)(?![\w-])/g,'').replace(/^#gPick(?=[ >])/,'#gPick');
-    if(n===k&&!(/^#gPick/.test(k)&&RU[k].fs))continue;const v=Object.assign({},RU[k]);
-    if(/^#gPick .*gpn$/.test(n)&&v.fs){v.tz=Math.round(v.fs/base*100)/100;delete v.fs}
-    RU[n]=Object.assign({},RU[n]||{},v);if(n!==k)delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}}catch(e){}
-try{if(!localStorage.getItem('darts.edit.m497')){localStorage.setItem('darts.edit.m497','1');let ch=0;for(const k of Object.keys(RU)){const m=k.match(/^#gPick ([\w.-]+)$/);if(!m)continue;const g={};['x','y','sc','rot'].forEach(x=>{if(RU[k][x]!=null){g[x]=RU[k][x];delete RU[k][x]}});
-  if(Object.keys(g).length){const n='#gPick:not(.big):not(.open) '+m[1]+':not(.big):not(.open)';RU[n]=Object.assign({},RU[n]||{},g);ch=1}
-  if(!Object.keys(RU[k]).filter(x=>!['svg','img','sa','bd'].includes(x)).length)delete RU[k]}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}}catch(e){}
+/* lf-499 : réglages des cases de jeux remis au propre — une clé partagée (couleur, police, taille du texte ×, contour, fond du dessin)
+   + une clé par forme pour la place / taille / rotation : « @c » case fermée, « @p » pastille, « @b » grande case ouverte */
+const GEO=['x','y','sc','rot'];
+try{if(!localStorage.getItem('darts.edit.m499')){localStorage.setItem('darts.edit.m499','1');const N={},put=(k,v)=>{N[k]=Object.assign({},N[k]||{},v)};
+  const ts=Math.min((innerWidth*.88-14)/2,(innerHeight-300)/3),FB={c:.17*ts,p:20,b:51,'':.17*ts};
+  for(const [k,v0] of Object.entries(RU)){if(!/gPick/.test(k)||k.includes('@')){put(k,v0);continue}
+    const kp=k.replace(/:not\([^)]*\)/g,''),f=/\.big(?![\w-])/.test(kp)?'b':/\.open(?![\w-])/.test(kp)?'p':/:not\(\.open\)/.test(k)?'c':'';
+    const st=k.replace(/:not\(\.(big|open)\)|\.(big|open)(?![\w-])/g,'').trim();
+    const base=st.includes('nth-child')?st:(st==='#gPick'?st:'#gPick '+st.split(/\s+/).pop());
+    const v=Object.assign({},v0),g={};GEO.forEach(x=>{if(v[x]!=null){g[x]=v[x];delete v[x]}});
+    if(v.fs&&/gpn/.test(base)){v.tz=Math.round(v.fs/FB[f]*100)/100;delete v.fs}
+    if(Object.keys(g).length)put(base+'@'+(f||'c'),g);
+    if(Object.keys(v).length)put(base,f&&N[base]?Object.assign({},v,N[base]):v)}
+  RU=N;localStorage.setItem(KEY,JSON.stringify(RU))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}};
 const SP='html body'+':not(#_u)'.repeat(16)+' ';
 const FONTS=[['Fun','Pop'],['FunTxt','Ronde'],['FunL','Titre'],['Lbl','Étiquette'],['UI','Appli'],['Lexend','Lexend'],['-apple-system','Système'],['Georgia','Serif'],['Courier New','Machine'],['Snell Roundhand','Plume']];
@@ -8871,18 +8877,20 @@ function css1(p){let s='';const I='!important;';
   if(p.op!=null&&p.op!==1)s+=`opacity:${p.op}${I}`;
   if(p.sh)s+=`box-shadow:0 6px 18px rgba(0,0,0,.5)${I}text-shadow:0 2px 6px rgba(0,0,0,.55)${I}`;
   return s}
+const FS={c:':not(.big):not(.big *):not(.open *)',p:':is(.open *):not(.big):not(.big *)',b:':is(.big,.big *)'};
+const toCss=k=>{const i=k.indexOf('@');return i<0?k:k.slice(0,i)+(FS[k.slice(i+1)]||'')};
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
-  st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
-    if(/^#gPick\b/.test(k)&&p.tz>1){const P='html body#_b'.replace('#_b','')+':not(#_u)'.repeat(18);o+=`\n${P} #gPick.open .gpc:not(.big) ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.12)}!important}\n${P} #gPick .gpc.big ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.2)}!important}`}   // dans les pastilles et la grande case, la taille suit mais sans déborder
+  st.textContent=Object.entries(RU).map(([k0,p])=>{const k=toCss(k0),b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
+    if(/^#gPick\b/.test(k0)&&!k0.includes('@')&&/gpn/.test(k0)&&p.tz>1){const P='html body'+':not(#_u)'.repeat(18)+' ';o+=`\n${P}${toCss(k0+'@c')}{zoom:${Math.min(p.tz,1.12)}!important}\n${P}${toCss(k0+'@p')}{zoom:${Math.min(p.tz,1.12)}!important}\n${P}${toCss(k0+'@b')}{zoom:${Math.min(p.tz,1.2)}!important}`}   // dans les pastilles et la grande case, la taille suit mais sans déborder
     if(p.fz!=null||p.fx||p.fy)o+=`\n${SP}${k} .gfl>path{scale:none!important;translate:none!important}`;   // lf-498 : le fond est réglé par l'attribut transform (Safari ne suit pas scale/translate CSS dans un dessin filtré)
     if(p.na)o+=`\n${SP}${k},${SP}${k} *{animation:none!important}\n${SP}${k} .gboil,${SP}${k}.gboil{filter:none!important}`;
     if(p.svg&&(p.ow!=null||p.nc||p.oc)){const t=p.sa?`${SP}${k} [stroke]:not([stroke=none]):not([stroke="#fff"])`:`${SP}${k},${SP}${k} *`;
       o+=`\n${t}{${p.nc&&p.ow==null?'stroke:none!important;':(p.oc?`stroke:${p.oc}!important;`:'')+(p.ow!=null?`stroke-width:${p.ow}px!important;`:'')+'stroke-linejoin:round!important;stroke-linecap:round!important;'}}`}return o}).join('\n')}
 /* fond des dessins : transform SVG posé directement sur chaque aplat (centre de l'aplat, décalage en unités du dessin) */
-function svgFill(){for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;let L=[];try{L=document.querySelectorAll(k+' .gfl>path')}catch(e){continue}
+function svgFill(){for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;let L=[];try{L=document.querySelectorAll(toCss(k)+' .gfl>path')}catch(e){continue}
   L.forEach(x=>{try{const b=x.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2,z=p.fz!=null?p.fz:1.12;
     x.setAttribute('transform',`translate(${(p.fx||0)+cx} ${(p.fy||0)+cy}) scale(${z}) translate(${-cx} ${-cy})`);x.dataset.ued=1}catch(e){}})}
-  document.querySelectorAll('.gfl>path[data-ued]').forEach(x=>{let on=false;for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;try{if(x.matches(k+' .gfl>path')){on=true;break}}catch(e){}}if(!on){x.removeAttribute('transform');delete x.dataset.ued}})}
+  document.querySelectorAll('.gfl>path[data-ued]').forEach(x=>{let on=false;for(const [k,p] of Object.entries(RU)){if(p.fz==null&&!p.fx&&!p.fy)continue;try{if(x.matches(toCss(k)+' .gfl>path')){on=true;break}}catch(e){}}if(!on){x.removeAttribute('transform');delete x.dataset.ued}})}
 {const _a=apply;apply=function(){_a();try{svgFill()}catch(e){}}}
 try{const _g=gpRender;gpRender=function(){const r=_g.apply(this,arguments);try{svgFill()}catch(e){}return r}}catch(e){}
 apply();window.uedApply=apply;
@@ -8896,11 +8904,8 @@ function anc(e){for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement
 /* lf-495 : formes d'un même élément (case fermée / grande case ouverte / pastille) → chacune a ses propres réglages */
 /* lf-496 : finalement un seul réglage pour les 3 formes, mais les tailles sont relatives (× sa taille d'origine) : chaque forme garde ses proportions */
 /* lf-497 : place, taille (×), rotation → propres à chaque forme (case fermée / grande case / pastille) ; le reste est partagé */
-let FMON=false;const FORM=['big','open'],fm=x=>FMON?FORM.map(f=>x.classList.contains(f)?'.'+f:':not(.'+f+')').join(''):'',GEO=['x','y','sc','rot'];
-function selAll(e){if(okId(e.id))return'#'+e.id+fm(e);const a=anc(e),c=cls(e),sg=[];
-  for(let x=e.parentElement;x&&x!==a&&x!==document.body;x=x.parentElement){const k=cls(x);if(!k.length)continue;const q='.'+k.join('.');
-    if(FORM.some(f=>x.classList.contains(f)||(a||document).querySelector(q+'.'+f)))sg.unshift(q+fm(x))}
-  return(a?'#'+a.id+fm(a)+' ':'')+(sg.length?sg.join(' ')+' ':'')+tag(e)+c.map(x=>'.'+x).join('')+fm(e)}
+const fm=x=>'',fo=e=>!e||!e.closest||!e.closest('#gPick')?'':e.closest('.big')?'b':e.closest('.open')?'p':'c';
+function selAll(e){if(okId(e.id))return'#'+e.id;const a=anc(e),c=cls(e);return(a?'#'+a.id+' ':'')+tag(e)+c.map(x=>'.'+x).join('')}
 function selOne(e){const p=[];let x=e;while(x&&x!==document.body&&x.parentElement){if(okId(x.id)){p.unshift('#'+x.id+fm(x));break}
   p.unshift(tag(x)+':nth-child('+([...x.parentElement.children].indexOf(x)+1)+')');x=x.parentElement}return p.join('>')}
 const count=s=>{try{return document.querySelectorAll(s).length}catch(e){return 0}};
@@ -8910,7 +8915,7 @@ function nameOf(e){const t=(e.innerText||e.textContent||'').trim().replace(/\s+/
 /* ===== état ===== */
 let ON=false,EL=null,ALL=true,TAB='col',CT='c',HIST=[],box=null,P=null,raf=0;
 const sel=()=>EL?(ALL?selAll(EL):selOne(EL)):'';
-const selF=()=>{FMON=true;try{return sel()}finally{FMON=false}};
+const selF=()=>{const s=sel(),f=fo(EL);return f&&s?s+'@'+f:s};
 const sk1=()=>EL&&EL.querySelector&&EL.querySelector('[stroke]:not([stroke=none]):not([stroke="#fff"])');
 function cw0(){if(!EL)return 0;if(EL instanceof SVGElement){const x=sk1()||EL;return Math.round((parseFloat(getComputedStyle(x).strokeWidth)||0)*10)/10}return parseFloat(getComputedStyle(EL).borderTopWidth)||0}
 const cur=()=>Object.assign({},RU[sel()]||{},RU[selF()]||{});
@@ -8978,7 +8983,7 @@ function onP(ev){ev.stopPropagation();if(ev.target.closest('[data-min]')){P.clas
   if('nc' in d){setP('nc',cur().nc?null:1);draw();return}
   if(d.na!=null){setP('na',d.na==='1'?1:null);draw();return}
   if('sh' in d){setP('sh',cur().sh?null:1);draw();return}
-  if('rst' in d){snap();delete RU[sel()];delete RU[selF()];if(ALL){delete RU[selOne(EL)];FMON=true;delete RU[selOne(EL)];FMON=false}apply();save();draw();return}
+  if('rst' in d){snap();delete RU[sel()];delete RU[selF()];if(ALL){delete RU[selOne(EL)];if(fo(EL))delete RU[selOne(EL)+'@'+fo(EL)]}apply();save();draw();return}
   if(d.ctr!=null){S.ctr=d.ctr==='1';store.set(K_S,S);try{lyApply();edApply();lyPlace();ftPlace()}catch(e){}try{dispatchEvent(new Event('resize'))}catch(e){}draw();return}
   if(d.pc!=null){S.pcolOff=d.pc==='0';store.set(K_S,S);try{renderSetup()}catch(e){}try{applyTheme()}catch(e){}draw();return}
   if(d.go){const g=d.go;exit();try{if(g==='col')colOpen();else if(g==='fN'||g==='fT')fcOpen(g);else if(g==='lay')lyOpen();else if(g==='stu')stuStart();else if(g==='mnu')mnOpen()}catch(e){}return}
