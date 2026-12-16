@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-496';   // à changer avec VERSION dans sw.js
+const APPV='lf-497';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8839,11 +8839,14 @@ document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.c
 (()=>{
 const KEY='darts.edit.v1',Q=s=>document.querySelector(s);
 let RU={};try{RU=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){RU={}}
-try{let ch=0;const base=Math.max(14,.17*Math.min((innerWidth*.88-14)/2,(innerHeight-300)/3));
+try{if(!localStorage.getItem('darts.edit.m496')){localStorage.setItem('darts.edit.m496','1');let ch=0;const base=Math.max(14,.17*Math.min((innerWidth*.88-14)/2,(innerHeight-300)/3));
   for(const k of Object.keys(RU)){const n=k.replace(/:not\(\.(big|open)\)|\.(big|open)(?![\w-])/g,'').replace(/^#gPick(?=[ >])/,'#gPick');
     if(n===k&&!(/^#gPick/.test(k)&&RU[k].fs))continue;const v=Object.assign({},RU[k]);
     if(/^#gPick .*gpn$/.test(n)&&v.fs){v.tz=Math.round(v.fs/base*100)/100;delete v.fs}
-    RU[n]=Object.assign({},RU[n]||{},v);if(n!==k)delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}
+    RU[n]=Object.assign({},RU[n]||{},v);if(n!==k)delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}}catch(e){}
+try{if(!localStorage.getItem('darts.edit.m497')){localStorage.setItem('darts.edit.m497','1');let ch=0;for(const k of Object.keys(RU)){const m=k.match(/^#gPick ([\w.-]+)$/);if(!m)continue;const g={};['x','y','sc','rot'].forEach(x=>{if(RU[k][x]!=null){g[x]=RU[k][x];delete RU[k][x]}});
+  if(Object.keys(g).length){const n='#gPick:not(.big):not(.open) '+m[1]+':not(.big):not(.open)';RU[n]=Object.assign({},RU[n]||{},g);ch=1}
+  if(!Object.keys(RU[k]).filter(x=>!['svg','img','sa','bd'].includes(x)).length)delete RU[k]}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}};
 const SP='html body'+':not(#_u)'.repeat(16)+' ';
 const FONTS=[['Fun','Pop'],['FunTxt','Ronde'],['FunL','Titre'],['Lbl','Étiquette'],['UI','Appli'],['Lexend','Lexend'],['-apple-system','Système'],['Georgia','Serif'],['Courier New','Machine'],['Snell Roundhand','Plume']];
@@ -8885,7 +8888,8 @@ const okId=id=>id&&/^[a-zA-Z][\w-]*$/.test(id)&&!/^(ued|_)/.test(id);
 function anc(e){for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)if(okId(a.id))return a;return null}
 /* lf-495 : formes d'un même élément (case fermée / grande case ouverte / pastille) → chacune a ses propres réglages */
 /* lf-496 : finalement un seul réglage pour les 3 formes, mais les tailles sont relatives (× sa taille d'origine) : chaque forme garde ses proportions */
-const FORM=[],fm=x=>'';
+/* lf-497 : place, taille (×), rotation → propres à chaque forme (case fermée / grande case / pastille) ; le reste est partagé */
+let FMON=false;const FORM=['big','open'],fm=x=>FMON?FORM.map(f=>x.classList.contains(f)?'.'+f:':not(.'+f+')').join(''):'',GEO=['x','y','sc','rot'];
 function selAll(e){if(okId(e.id))return'#'+e.id+fm(e);const a=anc(e),c=cls(e),sg=[];
   for(let x=e.parentElement;x&&x!==a&&x!==document.body;x=x.parentElement){const k=cls(x);if(!k.length)continue;const q='.'+k.join('.');
     if(FORM.some(f=>x.classList.contains(f)||(a||document).querySelector(q+'.'+f)))sg.unshift(q+fm(x))}
@@ -8899,10 +8903,11 @@ function nameOf(e){const t=(e.innerText||e.textContent||'').trim().replace(/\s+/
 /* ===== état ===== */
 let ON=false,EL=null,ALL=true,TAB='col',CT='c',HIST=[],box=null,P=null,raf=0;
 const sel=()=>EL?(ALL?selAll(EL):selOne(EL)):'';
+const selF=()=>{FMON=true;try{return sel()}finally{FMON=false}};
 const sk1=()=>EL&&EL.querySelector&&EL.querySelector('[stroke]:not([stroke=none]):not([stroke="#fff"])');
 function cw0(){if(!EL)return 0;if(EL instanceof SVGElement){const x=sk1()||EL;return Math.round((parseFloat(getComputedStyle(x).strokeWidth)||0)*10)/10}return parseFloat(getComputedStyle(EL).borderTopWidth)||0}
-const cur=()=>RU[sel()]||{};
-function setP(k,v,live){const s=sel();if(!s)return;if(!live)HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift();
+const cur=()=>Object.assign({},RU[sel()]||{},RU[selF()]||{});
+function setP(k,v,live){const s=GEO.includes(k)?selF():sel();if(!s)return;if(!live)HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift();
   const p=RU[s]=RU[s]||{};if(EL instanceof SVGElement){p.svg=1;if(p.sa==null)p.sa=sk1()?1:0}else if(p.bd==null&&(k==='ow'||k==='oc'))p.bd=(parseFloat(getComputedStyle(EL).borderTopWidth)||0)>0?1:0;if(tag(EL)==='img'||tag(EL)==='canvas')p.img=1;if(v===undefined||v===null||v==='')delete p[k];else p[k]=v;
   if(Object.keys(p).filter(x=>!['svg','img','sa','bd'].includes(x)).length===0)delete RU[s];apply();clearTimeout(setP.t);setP.t=setTimeout(save,250)}
 const snap=()=>{HIST.push(JSON.stringify(RU));if(HIST.length>60)HIST.shift()};
@@ -8966,7 +8971,7 @@ function onP(ev){ev.stopPropagation();if(ev.target.closest('[data-min]')){P.clas
   if('nc' in d){setP('nc',cur().nc?null:1);draw();return}
   if(d.na!=null){setP('na',d.na==='1'?1:null);draw();return}
   if('sh' in d){setP('sh',cur().sh?null:1);draw();return}
-  if('rst' in d){snap();delete RU[sel()];if(!ALL);else delete RU[selOne(EL)];apply();save();draw();return}
+  if('rst' in d){snap();delete RU[sel()];delete RU[selF()];if(ALL){delete RU[selOne(EL)];FMON=true;delete RU[selOne(EL)];FMON=false}apply();save();draw();return}
   if(d.ctr!=null){S.ctr=d.ctr==='1';store.set(K_S,S);try{lyApply();edApply();lyPlace();ftPlace()}catch(e){}try{dispatchEvent(new Event('resize'))}catch(e){}draw();return}
   if(d.pc!=null){S.pcolOff=d.pc==='0';store.set(K_S,S);try{renderSetup()}catch(e){}try{applyTheme()}catch(e){}draw();return}
   if(d.go){const g=d.go;exit();try{if(g==='col')colOpen();else if(g==='fN'||g==='fT')fcOpen(g);else if(g==='lay')lyOpen();else if(g==='stu')stuStart();else if(g==='mnu')mnOpen()}catch(e){}return}
