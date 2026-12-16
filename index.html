@@ -7677,7 +7677,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-495';   // à changer avec VERSION dans sw.js
+const APPV='lf-496';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8839,7 +8839,11 @@ document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.c
 (()=>{
 const KEY='darts.edit.v1',Q=s=>document.querySelector(s);
 let RU={};try{RU=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){RU={}}
-try{let ch=0;for(const k of Object.keys(RU))if(/^#gPick[ >]/.test(k)){const n=k.replace(/^#gPick/,'#gPick:not(.open)');RU[n]=Object.assign({},RU[n]||{},RU[k]);delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}
+try{let ch=0;const base=Math.max(14,.17*Math.min((innerWidth*.88-14)/2,(innerHeight-300)/3));
+  for(const k of Object.keys(RU)){const n=k.replace(/:not\(\.(big|open)\)|\.(big|open)(?![\w-])/g,'').replace(/^#gPick(?=[ >])/,'#gPick');
+    if(n===k&&!(/^#gPick/.test(k)&&RU[k].fs))continue;const v=Object.assign({},RU[k]);
+    if(/^#gPick .*gpn$/.test(n)&&v.fs){v.tz=Math.round(v.fs/base*100)/100;delete v.fs}
+    RU[n]=Object.assign({},RU[n]||{},v);if(n!==k)delete RU[k];ch=1}if(ch)localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(RU))}catch(e){}};
 const SP='html body'+':not(#_u)'.repeat(16)+' ';
 const FONTS=[['Fun','Pop'],['FunTxt','Ronde'],['FunL','Titre'],['Lbl','Étiquette'],['UI','Appli'],['Lexend','Lexend'],['-apple-system','Système'],['Georgia','Serif'],['Courier New','Machine'],['Snell Roundhand','Plume']];
@@ -8849,6 +8853,7 @@ function css1(p){let s='';const I='!important;';
   if(p.bg)s+=p.bg==='none'?`background:transparent${I}box-shadow:none${I}`:`background:${p.bg}${I}`+(p.svg?`fill:${p.bg}${I}`:'');
   if(p.f)s+=`font-family:"${p.f}","Fun",sans-serif${I}`;
   if(p.fs)s+=`font-size:${p.fs}px${I}`;
+  if(p.tz&&p.tz!==1)s+=`zoom:${p.tz}${I}`;
   if(p.fw)s+=`font-weight:${p.fw}${I}`;
   if(p.ls!=null)s+=`letter-spacing:${p.ls}em${I}`;
   if(p.tt)s+=`text-transform:${p.tt}${I}`;
@@ -8865,6 +8870,7 @@ function css1(p){let s='';const I='!important;';
   return s}
 function apply(){let st=Q('#uedSt');if(!st){st=document.createElement('style');st.id='uedSt'}document.head.append(st);   // toujours en dernier
   st.textContent=Object.entries(RU).map(([k,p])=>{const b=css1(p);let o=b?`${SP}${k}{${b}}`:'';
+    if(/^#gPick\b/.test(k)&&p.tz>1){const P='html body#_b'.replace('#_b','')+':not(#_u)'.repeat(18);o+=`\n${P} #gPick.open .gpc:not(.big) ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.12)}!important}\n${P} #gPick .gpc.big ${k.replace(/^#gPick\s*/,'')}{zoom:${Math.min(p.tz,1.2)}!important}`}   // dans les pastilles et la grande case, la taille suit mais sans déborder
     if(p.fz!=null||p.fx||p.fy)o+=`\n${SP}${k} .gfl>path{${p.fz!=null?`scale:${p.fz}!important;`:''}${p.fx||p.fy?`translate:${p.fx||0}px ${p.fy||0}px!important;`:''}}`;
     if(p.na)o+=`\n${SP}${k},${SP}${k} *{animation:none!important}\n${SP}${k} .gboil,${SP}${k}.gboil{filter:none!important}`;
     if(p.svg&&(p.ow!=null||p.nc||p.oc)){const t=p.sa?`${SP}${k} [stroke]:not([stroke=none]):not([stroke="#fff"])`:`${SP}${k},${SP}${k} *`;
@@ -8878,7 +8884,8 @@ const tag=e=>e.tagName.toLowerCase().replace(/[^a-z0-9-]/g,'');
 const okId=id=>id&&/^[a-zA-Z][\w-]*$/.test(id)&&!/^(ued|_)/.test(id);
 function anc(e){for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)if(okId(a.id))return a;return null}
 /* lf-495 : formes d'un même élément (case fermée / grande case ouverte / pastille) → chacune a ses propres réglages */
-const FORM=['big','open'],fm=x=>FORM.map(f=>x.classList.contains(f)?'.'+f:':not(.'+f+')').join('');
+/* lf-496 : finalement un seul réglage pour les 3 formes, mais les tailles sont relatives (× sa taille d'origine) : chaque forme garde ses proportions */
+const FORM=[],fm=x=>'';
 function selAll(e){if(okId(e.id))return'#'+e.id+fm(e);const a=anc(e),c=cls(e),sg=[];
   for(let x=e.parentElement;x&&x!==a&&x!==document.body;x=x.parentElement){const k=cls(x);if(!k.length)continue;const q='.'+k.join('.');
     if(FORM.some(f=>x.classList.contains(f)||(a||document).querySelector(q+'.'+f)))sg.unshift(q+fm(x))}
@@ -8909,7 +8916,7 @@ const sl=(k,l,a,b,s,v,u)=>`<label class="ueL"><span>${l}</span><input type="rang
 function body(){const p=cur(),cs=EL?getComputedStyle(EL):{};
   if(TAB==='col')return`<div class="ueSeg">${[['c','Texte'],['bg','Fond'],['oc','Contour']].map(([k,t])=>`<button data-ct="${k}" class="${CT===k?'on':''}">${t}</button>`).join('')}</div>`+sw(CT,p[CT])+(CT==='bg'?`<button class="ueMini" data-bgn>Fond transparent</button>`:'');
   if(TAB==='pol'){const fs=p.fs||Math.round(parseFloat(cs.fontSize)||16);return`<div class="ueF">${FONTS.map(([f,n])=>`<button data-f="${f}" class="${p.f===f?'on':''}" style="font-family:'${f}','Fun'">${n}</button>`).join('')}<button data-f="" class="ueX">auto</button></div>`
-    +sl('fs','Taille du texte',6,Math.max(120,fs*2),1,fs,'')+sl('fw','Graisse',100,900,100,p.fw||+cs.fontWeight||400,'')+sl('ls','Espacement',-.1,.5,.01,p.ls||0,'')
+    +sl('tz','Taille du texte',.3,3,.02,p.tz||1,'×')+sl('fw','Graisse',100,900,100,p.fw||+cs.fontWeight||400,'')+sl('ls','Espacement',-.1,.5,.01,p.ls||0,'')
     +`<div class="ueSeg">${[['','Comme avant'],['uppercase','MAJUSCULES'],['none','Normal']].map(([v,t])=>`<button data-tt="${v}" class="${(p.tt||'')===v?'on':''}">${t}</button>`).join('')}</div>`}
   if(TAB==='tai')return sl('sc','Taille',.2,3,.02,p.sc||1,'×')+sl('rot','Rotation',-45,45,1,p.rot||0,'°');
   if(TAB==='pla')return`<p class="ueH">Glisse l'élément avec le doigt, ou règle ici.</p>`+sl('x','Gauche ← → droite',-300,300,1,p.x||0,'')+sl('y','Haut ↑ ↓ bas',-400,400,1,p.y||0,'');
