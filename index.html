@@ -4030,7 +4030,7 @@ html body #setup #gPick .gpr,html body #setup #gPick .gpr *{font-family:"Lbl",-a
 
 <section id="setup" class="screen b2">
   <div class="sh"><button class="circ" id="sBack" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><h1>Nouvelle partie</h1></div>
-  <div id="gPick" class="gpick"></div>
+  
 
   <div class="seg gamepick" id="segGame"><button data-v="cricket">Cricket</button><button data-v="x01">501</button><button data-v="bar">Mini jeux</button></div>
   <div class="seg gamepick barpick" id="segBar"><button data-v="killer">Killer</button><button data-v="clock">L'horloge</button><button data-v="shanghai">Shanghai</button><button data-v="halveit">Halve-it</button></div>
@@ -6691,12 +6691,11 @@ function gpRender(){const P=$('gPick');if(!P)return;
 const gpVT=f=>{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(f);else f()};
 function gpEnter(anim){GPO=null;SU.classList.remove('p2','pp');SU.classList.add('p0');SU.querySelector('.sh h1').textContent='Nouvelle partie';$('ppick').classList.remove('on');gpRender();SU.scrollTop=0;
   if(anim){const P=$('gPick');P.classList.remove('gpin');void P.offsetWidth;P.classList.add('gpin')}}
-$('gPick').addEventListener('click',e=>{const c=e.target.closest('.gpc');if(!c)return;const g=c.dataset.g;haptic();SFX.ui();
+$('gPick')&&$('gPick').addEventListener('click',e=>{const c=e.target.closest('.gpc');if(!c)return;const g=c.dataset.g;haptic();SFX.ui();
   if(e.target.closest('.gpgo')){SU.classList.remove('p0');setupPage(1,1);return}
   gpVT(()=>{if(GPO===g)GPO=null;else{GPO=g;if(g!==S.game)setGame(g)}gpRender();SU.scrollTop=0})});
-{const _s0=show;show=function(id){const fresh=id==='setup'&&!SU.classList.contains('on');const r=_s0.apply(this,arguments);if(fresh)gpEnter();return r}}
-$('sBack').addEventListener('click',e=>{if(SU.classList.contains('p0')||SU.classList.contains('p2')||SU.classList.contains('pp'))return;
-  e.stopImmediatePropagation();haptic();SFX.back();gpEnter(1)},true);
+
+/* lf-502 : page de choix des jeux retirée — le menu s'ouvre directement sur « Nouvelle partie » */
 
 $('go').addEventListener('click',e=>{if(!SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.ui();setupPage(2,1)}},true);
 $('sBack').addEventListener('click',e=>{if(SU.classList.contains('p2')){e.stopImmediatePropagation();haptic();SFX.back();setupPage(1,1)}},true);
@@ -7677,7 +7676,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-501';   // à changer avec VERSION dans sw.js
+const APPV='lf-502';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
