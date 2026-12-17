@@ -6512,12 +6512,19 @@ function botCricket2(me,L){
   const mpr=o=>{const lv=botLv(o.name);if(lv)return lv.mpr;return o.darts?o.hits*3/o.darts:1.5};   // humain : MPR de la partie dès la 1re fléchette
   const fuites=o=>T.filter(t=>closedBy(o,t)&&!closedBy(me,t)&&!dead(t));
   const threat=o=>{const f=fuites(o);return f.length?Math.max(...f.map(t=>val(t)*(t===25?.55:1)))*mpr(o):0};
-  const ahead=opp.filter(o=>lead(o)<0);
+  /* lf-509 : qui est vraiment devant ? distance à la victoire, en tours = tours pour fermer + tours pour rattraper le score */
+  const dist=p=>{const m=Math.max(.3,mpr(p)),others=all.filter(x=>x!==p);
+    const left=T.reduce((a,t)=>a+Math.max(0,3-(p.marks[t]||0))*(t===25?1.8:1),0);
+    const def=cut?p.score-Math.min(...others.map(x=>x.score)):Math.max(...others.map(x=>x.score))-p.score;
+    if(def<=0)return left/m;
+    const A=T.filter(t=>t!==25&&closedBy(p,t)&&!dead(t)&&others.some(x=>!closedBy(x,t))),v=A.length?A.reduce((a,t)=>a+val(t),0)/A.length:8.75;
+    return left/m+def/(m*v)};
+  const dMe=dist(me),ahead=opp.filter(o=>dist(o)<dMe||lead(o)<0);   // devant : plus proche de la victoire, ou devant moi au score
   const chasers=opp.filter(o=>lead(o)>=0&&lead(o)<threat(o));       // juste derrière : peut me passer devant en un tour
   /* attaquer : coupe-gorge → un numéro où ceux visés sont ouverts ; standard → n'importe quel numéro où quelqu'un est ouvert */
   /* attaquer : on joue pour être 1er. On vise d'abord un numéro où le 1er est ouvert (et le plus de joueurs devant possible) ;
      on ne tape un 2e pour lui prendre sa place que s'il n'y a plus d'attaque possible sur le 1er. */
-  const attackOn=V=>{const lead1=V.slice().sort((a,b)=>lead(a)-lead(b))[0];
+  const attackOn=V=>{const lead1=V.slice().sort((a,b)=>dist(a)-dist(b))[0];
     const L=T.filter(t=>ok(t)&&t!==25&&closedBy(me,t)&&(cut?V.some(o=>!closedBy(o,t)):opp.some(o=>!closedBy(o,t))));
     const n=t=>V.filter(o=>!closedBy(o,t)).length,top=L.filter(t=>lead1&&!closedBy(lead1,t));
     return(top.length?top:L).sort((a,b)=>n(b)-n(a)||val(b)-val(a))};
@@ -6526,7 +6533,7 @@ function botCricket2(me,L){
   const rest=()=>T.filter(t=>ok(t)&&!closedBy(me,t)).sort((a,b)=>((a===25)-(b===25))||((me.marks[b]||0)-(me.marks[a]||0))||val(b)-val(a));
   let t=null;
   if(ahead.length){                                                             // quelqu'un devant : on joue la 1re place
-    const P1=ahead.slice().sort((a,b)=>lead(a)-lead(b))[0],A=attackOn(ahead);
+    const P1=ahead.slice().sort((a,b)=>dist(a)-dist(b))[0],A=attackOn(ahead);
     const onP1=A.filter(t=>!closedBy(P1,t)),prep=rest().filter(t=>t!==25&&!closedBy(P1,t));
     t=onP1[0]||prep[0]||A[0]||leaksOf(ahead)[0]||rest()[0]}   // 1) frapper le 1er 2) fermer un numéro où il est ouvert pour pouvoir le frapper 3) seulement alors, le 2e
   else if(chasers.length)t=attackOn(chasers)[0]||leaksOf(chasers)[0]||rest()[0]; // avance trop légère : encore une attaque
@@ -7677,7 +7684,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-508';   // à changer avec VERSION dans sw.js
+const APPV='lf-509';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
