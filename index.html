@@ -6523,6 +6523,31 @@ function botCricket2(me,L){
 
   const toClose=T.filter(t=>ok(t)&&!closedBy(me,t)).sort((a,b)=>((a===25)-(b===25))||(closedBy(R,a)-closedBy(R,b))||((me.marks[b]||0)-(me.marks[a]||0))||val(b)-val(a));
   let t=null;
+  /* lf-505 : à 3 joueurs et plus (coupe-gorge comme standard), on regarde QUI a intérêt à viser qui.
+     - chaque adversaire vise son propre rival direct (le mieux placé des autres) ;
+     - une fuite (numéro qu'ils ont fermé, pas moi) n'est chaude que si un adversaire qui l'a fermée me vise ;
+       chaude et ouverte vers plusieurs → je ferme tout de suite ; chaude simple → je marque d'abord ; froide → plus tard ;
+     - je n'arrose pas un joueur largué : je ne marque que là où un vrai concurrent est encore ouvert. */
+  if(opp.length>=2){
+    const all=G.players.filter(p=>!p.out),
+      rivalOf=X=>all.filter(p=>p!==X).sort((a,b)=>cut?(a.score-b.score)||(nClosed(b)-nClosed(a)):(b.score-a.score)||(nClosed(b)-nClosed(a)))[0],
+      wantsMe=o=>rivalOf(o)===me,
+      top=cut?Math.min(...all.map(p=>p.score)):Math.max(...all.map(p=>p.score)),
+      gap=p=>cut?p.score-top:top-p.score,
+      lost=o=>o!==R&&gap(o)>60+nClosed(o)*5&&gap(o)>gap(me)+40;            // largué : loin derrière la tête et loin derrière moi
+    const leaks=T.filter(t=>ok(t)&&!closedBy(me,t)&&opp.some(o=>closedBy(o,t))),
+      hotN=t=>opp.filter(o=>closedBy(o,t)&&wantsMe(o)).length,
+      urgent=leaks.filter(t=>hotN(t)>=1&&opp.filter(o=>closedBy(o,t)).length>=2).sort((a,b)=>hotN(b)-hotN(a)||val(b)-val(a)),
+      warm=leaks.filter(t=>hotN(t)>=1&&!urgent.includes(t)).sort((a,b)=>val(b)-val(a)),
+      cold=leaks.filter(t=>hotN(t)===0);
+    const hit2=hit.filter(t=>opp.some(o=>!lost(o)&&!closedBy(o,t)));
+    const close2=toClose.filter(t=>!cold.includes(t)).concat(toClose.filter(t=>cold.includes(t)));
+    if(urgent.length)t=urgent[0];
+    else if(lead<margin)t=hit2[0]||warm[0]||close2[0];
+    else t=warm[0]||close2[0]||hit2[0];
+    if(!t)t=hit[0]||toClose[0]||20;
+    if(G.seq&&!allowed(me,t))t=nextNum(me)||t;
+    return t===25?[25,2]:[t,3]}
   if(lead<0){                       // derrière : on marque contre lui ; sans arme, on ferme ses numéros puis on avance
     t=hit[0]||danger[0]||toClose[0];
   }else if(lead<margin){            // devant de peu : on bouche ses numéros dangereux, sinon on creuse l'écart
@@ -7676,7 +7701,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-504';   // à changer avec VERSION dans sw.js
+const APPV='lf-505';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
