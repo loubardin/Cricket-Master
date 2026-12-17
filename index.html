@@ -6492,48 +6492,39 @@ function botHit(n,m,L,who){
 }
 let BOTGAMBLE=false;
 
-/* ===== Cricket : stratégie des ordis (lf-506) — chaque joueur vise la gagne =====
-   À chaque fléchette, l'ordi compare deux valeurs :
-   • ATTAQUER un numéro qu'il a fermé = valeur du numéro × les adversaires qu'il frappe en même temps.
-       coupe-gorge : seuls comptent ceux qui sont DEVANT lui (d'autant plus qu'ils sont loin devant) ;
-       standard : marquer sert tant que quelqu'un le devance ou le talonne.
-   • FERMER un numéro = la fuite qu'il bouche + ce que ce numéro lui permettra d'attaquer ensuite + l'avancée vers la victoire
-       (fermer vaut d'autant plus qu'il est en tête : sans tout fermer, on ne gagne pas).
-     Une fuite ne coûte que si un adversaire qui l'a fermée a intérêt à y tirer : l'ordi refait le même calcul
-     du point de vue de chaque adversaire (quel serait SON meilleur tir ?). Ricochets compris : s'il tire là pour frapper
-     un autre, l'ordi prend aussi.
-   À 2 joueurs, ça revient à : je gagne, je ferme ; je perds, je marque. */
+/* ===== Cricket : stratégie des ordis (lf-507) — chaque joueur vise la gagne =====
+   L'ordi ne s'occupe que de ceux qui comptent pour lui : ceux DEVANT lui et ceux JUSTE DERRIÈRE (qui peuvent le dépasser).
+   • Menace d'un adversaire = ce qu'il marque en moyenne en un tour sur sa meilleure fuite contre moi
+     (un numéro qu'il a fermé et pas moi) : son MPR moyen × la valeur du numéro.
+   • Quelqu'un devant moi → j'attaque (je marque contre lui ; en standard je marque pour moi).
+   • Je mène, mais mon avance sur un poursuivant est plus petite que sa menace → j'attaque encore une fois
+     (ex. : je mène de 15, il a le 20 fermé et pas moi → une seule fléchette me passe devant : trop léger).
+     Si je ne peux pas attaquer, je bouche sa fuite.
+   • Je mène avec assez d'avance sur tout le monde → je ferme : d'abord les fuites les plus menaçantes, puis le reste
+     (les plus gros numéros d'abord, la bulle en dernier).
+   À 2 joueurs : je gagne (avec la marge), je ferme ; je perds, je marque. */
 function botCricket2(me,L){
   const cut=G.mode==='cut',T=[20,19,18,17,16,15,25],val=t=>t===25?25:t;
   const all=G.players.filter(p=>!p.out),opp=all.filter(p=>p!==me);
   if(!opp.length)return[20,3];
   const ok=t=>!dead(t)&&(!G.seq||allowed(me,t));
-  const ahead=(a,b)=>cut?a.score<b.score:a.score>b.score;            // a devance b
-  const hard=t=>t===25?.55:1;                                         // la bulle : plus dure à toucher
-  /* intérêt, pour X, de frapper Y */
-  const w=(X,Y)=>{if(cut){const g=X.score-Y.score;return g>0?1+Math.min(1,g/100):g===0?.4:0}
-    return 1};
-  /* besoin de marquer en standard : quelqu'un me devance ou me talonne */
-  const need=X=>{if(cut)return 1;const best=Math.max(...all.filter(p=>p!==X).map(p=>p.score));const lead=X.score-best;return lead<0?1:lead<30?.7:lead<60?.35:.15};
-  /* valeur d'une attaque de X sur t */
-  const att=(X,t)=>{if(!closedBy(X,t)||dead(t))return 0;const open=all.filter(Y=>Y!==X&&!closedBy(Y,t));if(!open.length)return 0;
-    return val(t)*hard(t)*(cut?open.reduce((a,Y)=>a+w(X,Y),0):need(X))};
-  const bestAtt=X=>{let b=null,v=0;T.forEach(t=>{const a=att(X,t);if(a>v){v=a;b=t}});return{t:b,v}};
-  /* coût d'une fuite t pour moi : les adversaires qui ont intérêt à tirer sur t */
-  const leak=t=>{if(closedBy(me,t))return 0;let c=0;
-    opp.forEach(o=>{if(!closedBy(o,t))return;const B=bestAtt(o);if(!B.t||B.v<=0)return;const a=att(o,t);
-      const p=(B.t===t?1:a>=B.v*.7?.4:0)*need(o);if(!p)return;          // need : en standard, un meneur large préfère fermer
-      const k=cut?1:(ahead(o,me)||me.score-o.score<30?1:.3);           // standard : ça ne compte que s'il me dispute la partie
-      c+=val(t)*hard(t)*p*k});return c};
-  const leading=opp.every(o=>!ahead(o,me));
-  /* valeur de fermeture de t pour moi */
-  const close=t=>{if(closedBy(me,t)||!ok(t))return -1;const mk=me.marks[t]||0;
-    const fut=val(t)*hard(t)*(cut?opp.filter(o=>!closedBy(o,t)).reduce((a,Y)=>a+w(me,Y),0):(opp.some(o=>!closedBy(o,t))?need(me):0))*.35;
-    const prog=val(t)*hard(t)*(leading?.8:.2);
-    return (leak(t)+fut+prog)*(1+mk/3)*(t===25?.8:1)};
-  let A={t:null,v:0};T.forEach(t=>{if(!ok(t))return;const a=att(me,t);if(a>A.v)A={t,v:a}});
-  let C={t:null,v:-1};T.forEach(t=>{const c=close(t);if(c>C.v)C={t,v:c}});
-  let t=A.t&&A.v>C.v?A.t:(C.t||A.t||20);
+  const lead=o=>cut?o.score-me.score:me.score-o.score;              // > 0 : je devance o
+  const mpr=o=>{const lv=botLv(o.name);if(lv)return lv.mpr;return o.darts>=9?Math.max(.8,o.hits*3/o.darts):1.5};
+  const fuites=o=>T.filter(t=>closedBy(o,t)&&!closedBy(me,t)&&!dead(t));
+  const threat=o=>{const f=fuites(o);return f.length?Math.max(...f.map(t=>val(t)*(t===25?.55:1)))*mpr(o):0};
+  const ahead=opp.filter(o=>lead(o)<0);
+  const chasers=opp.filter(o=>lead(o)>=0&&lead(o)<threat(o));       // juste derrière : peut me passer devant en un tour
+  /* attaquer : coupe-gorge → un numéro où ceux visés sont ouverts ; standard → n'importe quel numéro où quelqu'un est ouvert */
+  const attackOn=V=>T.filter(t=>ok(t)&&t!==25&&closedBy(me,t)&&(cut?V.some(o=>!closedBy(o,t)):opp.some(o=>!closedBy(o,t))))
+    .sort((a,b)=>(cut?V.filter(o=>!closedBy(o,b)).length-V.filter(o=>!closedBy(o,a)).length:0)||val(b)-val(a));
+  const leaksOf=V=>T.filter(t=>ok(t)&&!closedBy(me,t)&&V.some(o=>closedBy(o,t)))
+    .sort((a,b)=>V.filter(o=>closedBy(o,b)).length-V.filter(o=>closedBy(o,a)).length||val(b)-val(a));
+  const rest=()=>T.filter(t=>ok(t)&&!closedBy(me,t)).sort((a,b)=>((a===25)-(b===25))||((me.marks[b]||0)-(me.marks[a]||0))||val(b)-val(a));
+  let t=null;
+  if(ahead.length)t=attackOn(ahead)[0]||leaksOf(ahead)[0]||rest()[0];          // quelqu'un devant : je le domine
+  else if(chasers.length)t=attackOn(chasers)[0]||leaksOf(chasers)[0]||rest()[0]; // avance trop légère : encore une attaque
+  else t=leaksOf(opp.filter(o=>threat(o)>0))[0]||rest()[0]||attackOn(opp)[0];    // assez d'avance : je ferme
+  if(!t)t=20;
   if(G.seq&&!allowed(me,t))t=nextNum(me)||t;
   return t===25?[25,2]:[t,3];
 }
@@ -7679,7 +7670,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-506';   // à changer avec VERSION dans sw.js
+const APPV='lf-507';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
