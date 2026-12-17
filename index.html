@@ -7676,7 +7676,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-503';   // à changer avec VERSION dans sw.js
+const APPV='lf-504';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -7824,13 +7824,14 @@ function memSt(r,k,game){const T=(r.log||[]).filter(e=>e[1]===k);if(!T.length)re
 const nmH=n=>esc(n).split(' &amp; ').join(' &amp;<br>');   /* équipe : un coéquipier par ligne, jamais coupé */
 function stAgg(game,team){const L=HIST.filter(r=>r.game===game&&(!team||r.teams)).sort((a,b)=>a.date-b.date),M={};
   L.forEach(r=>stEnts(r,team).forEach(([k,x,solo])=>{const a=M[k]||(M[k]={name:k,first:k.split(' & ')[0],wins:0,g:0,d:0,h:0,top:0,sp:0,xd:0,xp:0,n180:0,co:0,k:0,best:0,sh:0,hv:0,
-      spD:0,spN:0,worst:null,tri:0,sav:0,run:0,str:0,fast:null,turn:0,kil:0,self:0,n140:0,n100:0,vol:0,leg:null,bust:0,fastD:null});
+      spD:0,spN:0,worst:null,tri:0,td:0,t3:0,sav:0,run:0,str:0,fast:null,turn:0,kil:0,self:0,n140:0,n100:0,vol:0,leg:null,bust:0,fastD:null});
     a.g++;if(x.win)a.wins++;a.sp+=x.spews||0;
     const y=solo?x:!team&&(game==='cricket'||game==='x01')?memSt(r,k,game):null;   /* en équipe : stats du coéquipier tirées du journal */
     a.run=x.win?a.run+1:0;a.str=Math.max(a.str,a.run);                                   /* série de victoires */
     if(x.win&&r.rounds)a.fast=a.fast===null?r.rounds:Math.min(a.fast,r.rounds);            /* victoire la plus rapide (tours) */
     if(y&&y.darts&&y.spews!==undefined){a.spD+=y.darts;a.spN+=y.spews||0;if(y.darts>=9){const q=(y.spews||0)*100/y.darts;a.worst=a.worst===null?q:Math.max(a.worst,q)}}
     if(y)a.tri+=y.triple||0;
+    {const ix=r.p.indexOf(x);(r.log||[]).forEach(e=>{if(e[0]!==ix||(!solo&&!team&&e[1]!==k))return;(e[2]||[]).forEach(q=>{a.td++;if(q[1]===3&&q[0]>0)a.t3++})})}   /* % de triples : fléchettes en triple / fléchettes lancées */
     if(r.teams&&x.win&&r.fin===k&&!team)a.sav++;                                           /* sauveur d'équipe */
     if(y&&game==='cricket')a.turn=Math.max(a.turn,y.best||0);
     if(game==='killer'){if(x.killer)a.kil++;a.self+=x.selfhits||0}
@@ -7842,13 +7843,13 @@ function stAgg(game,team){const L=HIST.filter(r=>r.game===game&&(!team||r.teams)
     if(game==='shanghai'||game==='halveit'){a.best=Math.max(a.best,x.rem||0);a.sh+=x.sh||0;a.hv+=x.halves||0}}));
   return{E:Object.values(M),n:L.length}}
 function stCols(game,team){const mpr=a=>a.d?a.h*3/a.d:null,pc=a=>a.g?a.wins*100/a.g:null,P0=[['Victoires',a=>a.wins],['Parties',a=>a.g],['% gagnées',pc,x=>Math.round(x)+' %']],
-    pct=x=>fr(x)+' %',SER=['Série de victoires',a=>a.str||null],SP=[['% Spew moyen',a=>a.spD?a.spN*100/a.spD:null,pct,1],['Pire % Spew',a=>a.worst,pct,1],['Triples Spew',a=>a.tri,null,1]];
+    pct=x=>fr(x)+' %',TRI=['% triples',a=>a.td?a.t3*100/a.td:null,pct],SER=['Série de victoires',a=>a.str||null],SP=[['% Spew moyen',a=>a.spD?a.spN*100/a.spD:null,pct,1],['Pire % Spew',a=>a.worst,pct,1],['Triples Spew',a=>a.tri,null,1]];
   if(game==='all'){const C=P0.concat([SER]);const B=stBets('*',team);if(B['€'])C.push(['Paris €',a=>B['€'][a.name]!==undefined?B['€'][a.name]:null,v=>sgn(v)]);return C}
-  const C=P0.concat({cricket:[['MPR moyen',mpr,fr],['Meilleur MPR',a=>a.top||null,fr],['Meilleur tour (marques)',a=>a.turn||null],...SP,['Sauveur d’équipe',a=>a.sav||null],SER,['Victoire la plus rapide (tours)',a=>a.fast,null,1]],
-    x01:[['Moyenne',a=>a.xd?a.xp*3/a.xd:null,fr],['Meilleure volée',a=>a.vol||null],['180',a=>a.n180],['140 +',a=>a.n140],['100 +',a=>a.n100],['Meilleur finish',a=>a.co||null],['Manche la plus courte (fléch.)',a=>a.leg,null,1],['Busts',a=>a.bust,null,1],SER],
+  const C=P0.concat({cricket:[['MPR moyen',mpr,fr],['Meilleur MPR',a=>a.top||null,fr],TRI,['Meilleur tour (marques)',a=>a.turn||null],...SP,['Sauveur d’équipe',a=>a.sav||null],SER,['Victoire la plus rapide (tours)',a=>a.fast,null,1]],
+    x01:[['Moyenne',a=>a.xd?a.xp*3/a.xd:null,fr],TRI,['Meilleure volée',a=>a.vol||null],['180',a=>a.n180],['140 +',a=>a.n140],['100 +',a=>a.n100],['Meilleur finish',a=>a.co||null],['Manche la plus courte (fléch.)',a=>a.leg,null,1],['Busts',a=>a.bust,null,1],SER],
     killer:[['Vies prises',a=>a.k],['Devenu killer',a=>a.kil],['Tirs sur soi',a=>a.self,null,1],['MPR moyen',mpr,fr],...SP,SER,['Victoire la plus rapide (tours)',a=>a.fast,null,1]],
     clock:[['Réussite',a=>a.d?a.h*100/a.d:null,x=>Math.round(x)+' %'],['Tour le plus rapide (fléch.)',a=>a.fastD,null,1],SER],
-    shanghai:[['MPR moyen',mpr,fr],['Record',a=>a.best||null],['Shanghai',a=>a.sh],SER],
+    shanghai:[['MPR moyen',mpr,fr],TRI,['Record',a=>a.best||null],['Shanghai',a=>a.sh],SER],
     halveit:[['Record',a=>a.best||null],['Fois ÷ 2',a=>a.hv,null,1],SER]}[game]||[]);
   const K=C.findIndex((c,i)=>i>2&&/^(MPR moyen|Moyenne|Vies prises|Réussite|Record)$/.test(c[0]));if(K>2)C.splice(1,0,C.splice(K,1)[0]);   /* stat clé en 2e colonne */
   const B=stBets(game,team);Object.keys(B).sort((a,b)=>(b==='€')-(a==='€')).forEach(u=>C.push([u==='€'?'Paris €':'Paris '+u,a=>B[u][a.name]!==undefined?B[u][a.name]:null,v=>sgn(v)]));
