@@ -6511,7 +6511,10 @@ function botCricket2(me,L){
   const lead=o=>cut?o.score-me.score:me.score-o.score;              // > 0 : je devance o
   const mpr=o=>{const lv=botLv(o.name);if(lv)return lv.mpr;return o.darts?o.hits*3/o.darts:1.5};   // humain : MPR de la partie dès la 1re fléchette
   const fuites=o=>T.filter(t=>closedBy(o,t)&&!closedBy(me,t)&&!dead(t));
-  const threat=o=>{const f=fuites(o);return f.length?Math.max(...f.map(t=>val(t)*(t===25?.55:1)))*mpr(o):0};
+  /* lf-510 : marge minimale avant de fermer = un simple adverse sur sa meilleure fuite (simulé : neutre sur une partie entière,
+     et une marge plus grosse fait perdre). Exception : si fermer cette fuite me fait finir, je ferme sans attendre. */
+  const lastOnes=T.filter(t=>!closedBy(me,t)&&!dead(t));
+  const threat=o=>{const f=fuites(o);if(!f.length)return 0;if(lastOnes.every(t=>f.includes(t))&&lastOnes.length<=1)return 0;return Math.max(...f.map(t=>val(t)))};
   /* lf-509 : qui est vraiment devant ? distance à la victoire, en tours = tours pour fermer + tours pour rattraper le score */
   const dist=p=>{const m=Math.max(.3,mpr(p)),others=all.filter(x=>x!==p);
     const left=T.reduce((a,t)=>a+Math.max(0,3-(p.marks[t]||0))*(t===25?1.8:1),0);
@@ -7684,7 +7687,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='lf-509';   // à changer avec VERSION dans sw.js
+const APPV='lf-510';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
