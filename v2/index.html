@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-8';   // à changer avec VERSION dans sw.js
+const APPV='v2-9';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8106,11 +8106,13 @@ function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','o
     const ck=stAgg('cricket',false).E.find(x=>x.name===n)||{},xo=stAgg('x01',false).E.find(x=>x.name===n)||{};let str=0;STG.forEach(g=>{const a=stAgg(g,false).E.find(x=>x.name===n);if(a)str=Math.max(str,a.str||0)});
     let rec=[['Meilleur MPR (Cricket)',ck.top?fr(ck.top):'–'],['Meilleur tour (Cricket)',ck.turn?ck.turn+' marques':'–'],['Meilleur finish (501)',xo.co||'–'],['180 (501)',xo.n180||0],['Plus longue série de victoires',str||'–']];
     const OF=window.syOfficial&&syOfficial(n);if(OF){T=OF.T;rows.length=0;rows.push(...OF.rows);rec=OF.rec}   /* ami relié : bilan officiel publié par son téléphone */
-    o.innerHTML=`<div class="ovh"><button class="prb" data-back>‹ Profils</button><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="prh"><b style="--pc:${pColor(n)}"></b><h2>${esc(n)}</h2>${isBot(n)?'':'<button class="prc" data-pc aria-label="Couleur et nom">🎨</button>'}</div>${window.syTag?syTag(n):''}
-      ${fcHtml(n)}
-      ${window.syMeName&&syMeName()===n?`<div class="prph"><button data-photo>📷 ${phGet(n)?'Changer ma photo':'Ajouter une photo'}</button>${phGet(n)?'<button data-photo-rm>Retirer</button>':''}</div>`:''}
-      <h3 class="prs">Par jeu</h3>${rows.length?`<div class="stw"><table class="stt"><thead><tr><th class="sn">Jeu</th><th>Parties</th><th>Victoires</th><th>%</th><th>Stat clé</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="hempty">Pas encore de partie.</p>'}
+    const ME=window.syMeName&&syMeName()===n,INI=n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),DN=n.charAt(0)+n.slice(1).toLowerCase();
+    const RAW=[];STG.forEach(g=>{const a=stAgg(g,false).E.find(x=>x.name===n);if(a&&a.g)RAW.push([g,a.g,a.wins])});const TG=RAW.reduce((q,x)=>q+x[1],0),TW=RAW.reduce((q,x)=>q+x[2],0),GCV=window.V2GC||{};
+    o.innerHTML=`<div class="pvh" style="--pc:${pColor(n)}"><i class="pvr"></i><div class="ovh"><button class="prb" data-back>‹ Joueurs</button><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="pvid"><div class="pvav">${phAva(n,INI)}</div><div class="pvnm"><h2>${esc(DN)}</h2>${window.syTag?syTag(n):''}</div></div>
+      <div class="pvact">${isBot(n)?'':'<button data-pc>🎨 Couleur et nom</button>'}${ME?`<button data-photo>📷 ${phGet(n)?'Changer la photo':'Ajouter une photo'}</button>${phGet(n)?'<button data-photo-rm>Retirer la photo</button>':''}`:''}</div></div>
+      <div class="pvb"><div class="pvst"><div><b>${TG}</b><small>Parties</small></div><div><b>${TW}</b><small>Victoires</small></div><div><b>${TG?Math.round(TW*100/TG):0}%</b><small>Réussite</small></div>${rec.slice(0,3).map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${esc(String(k).replace(/ \(.*\)/,''))}</small></div>`).join('')}</div>
+      <h3 class="prs">Par jeu</h3>${RAW.length?RAW.map(([g,c,w])=>`<div class="pvbar"><span>${GNAME[g]||g}</span><i><em style="width:${Math.round(w*100/c)}%;background:${GCV[g]||'var(--v2p)'}"></em></i><b>${Math.round(w*100/c)}%</b><small>${c} p.</small></div>`).join(''):'<p class="hempty">Pas encore de partie.</p>'}
       ${pgHist(n)}
       ${TM.length?`<h3 class="prs">Ses équipes</h3><div class="prl">${TM.map(([k,v])=>`<button data-p="${esc(k)}">${k.split(' & ').map(m=>`<b style="--pc:${pColor(m)}"></b>`).join('')}${nmH(k)}<i>${v.g} p. · ${Math.round(v.w*100/v.g)} %</i></button>`).join('')}</div>`:''}
       ${isBot(n)?'':`<h3 class="prs">Son de victoire</h3><div class="prv">${vsHtml(n)}</div>`}
@@ -9114,6 +9116,47 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#ask,#draw) :is(.asw,.dsw)::before,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#ask,#draw) :is(.asw,.dsw)::after{display:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#ask,#draw) :is(.asw,.dsw)>button{scale:none!important;transform:none!important;margin:0!important;min-width:0!important;width:auto!important;border:0!important;box-shadow:none!important;outline:0!important;font:800 17px V2Br!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .seg.mini>button{padding:9px 8px!important;font-size:13px!important;white-space:nowrap!important;flex:1 1 auto}
+
+/* ===== profil joueur (nouvelle mise en page) ===== */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof.on{padding:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh{flex:none!important;position:relative;background:var(--pc,var(--v2p))!important;color:#fff;padding:max(14px,env(safe-area-inset-top)) 20px 64px;overflow:hidden}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvr{position:absolute;right:-130px;top:-90px;width:440px;height:440px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.16) 0 26px,transparent 26px 52px);pointer-events:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .ovh{position:relative;background:transparent!important;padding:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .prb{color:rgba(255,255,255,.85)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .circ{background:rgba(255,255,255,.3)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .circ svg{stroke:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvid{position:relative;display:flex;align-items:center;gap:16px;margin-top:18px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvav{width:96px;height:96px;border-radius:50%;background:#151515;color:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvav span{font:400 54px/1 V2Anton!important;color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvav .phimg{width:100%;height:100%;background-size:cover;background-position:center;display:block}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvnm h2{font:800 44px/1 V2Br!important;letter-spacing:-.05em!important;color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvnm .prtag{color:rgba(255,255,255,.85)!important;margin-top:6px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvact{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvact button{border:0!important;box-shadow:none!important;border-radius:99px!important;background:rgba(255,255,255,.3)!important;color:#fff!important;font:700 13px V2In!important;padding:9px 14px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvb{flex:none!important;position:relative;background:var(--v2bg);border-radius:30px 30px 0 0;margin-top:-34px;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst>div{background:var(--v2card);border-radius:18px;padding:14px 12px;min-width:0}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst b{display:block;font:400 32px/1 V2Anton!important;color:var(--v2ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst small{display:block;margin-top:6px;font:700 9.5px/1.25 V2Mono!important;letter-spacing:.1em;text-transform:uppercase;color:var(--v2mut)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .prs{margin:24px 4px 12px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar{display:flex;align-items:center;gap:10px;margin:0 4px 12px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar span{width:74px;font:800 14px V2Br!important;color:var(--v2ink)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar i{flex:1;height:12px;border-radius:9px;background:var(--v2line);overflow:hidden}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar em{display:block;height:100%;border-radius:9px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar b{width:46px;text-align:right;font:400 20px V2Anton!important;color:var(--v2ink)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvbar small{width:34px;font:700 10px V2Mono!important;color:var(--v2mut)!important}
+/* ===== amis ===== */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme{background:var(--mc,var(--v2p))!important;padding:18px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme *{color:#151515!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme .sysm{border-color:rgba(0,0,0,.25)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme small{opacity:.75}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syav{width:46px;height:46px;border-radius:50%;background:var(--pc)!important;color:#fff!important;display:grid!important;place-items:center;font:400 24px/1 V2Anton!important;flex:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syme .syav{width:60px;height:60px;font-size:32px!important;background:#151515!important;color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syf strong{font:800 17px V2Br!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syf{padding:12px 14px!important;gap:12px!important;align-items:center}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .sysec{font:700 10.5px V2Mono!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--v2mut)!important;margin:14px 6px 2px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .prb{border:0!important;box-shadow:none!important;background:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .prl>button{text-transform:none!important;font:800 16px V2Br!important;color:var(--v2ink)!important;padding:16px!important}
 /* ===== v2 : tableaux de jeu, style épuré (mêmes proportions) ===== */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){--accent:var(--v2p);--accimg:none;--m-strong:transparent;--m-strongtx:var(--v2ink);--ink:var(--v2ink);--m-ink:var(--v2ink);--mute:var(--v2mut);--bub-bw:0px;--fbw:0px;--bw:0px;--ol:transparent;--tol:transparent;--m-home:var(--v2bg);--page:var(--v2bg);--m-bg:var(--v2bg);--m-cell:var(--v2card);--hi:var(--v2card);--panel:var(--v2card);--mn-cbw:0px;--mn-cbh:0px;
  background:var(--v2bg)!important;background-image:none!important;color:var(--v2ink)}
@@ -9383,7 +9426,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');vo
 /* ---------- thème ---------- */
 function setTheme(k){TK=k;const t=TH[k],v={'--cream':t.bg,'--card':t.card,'--ink':t.ink,'--mut':t.mut,'--line':t.line,'--acc':t.acc,'--accFg':t.accFg,'--btn':t.btn,'--btnFg':t.btnFg};
  Object.entries(v).forEach(([a,b])=>app.style.setProperty(a,b));
- const de=document.documentElement.style;[['--v2bg',t.bg],['--v2card',t.card],['--v2ink',t.ink],['--v2mut',t.mut],['--v2line',t.line],['--v2p',t.t[0]],['--v2pf','#fff'],['--v2btn',t.btn],['--v2btnf',t.btnFg]].forEach(([a,b])=>de.setProperty(a,b));safe(()=>localStorage.setItem('cm2.theme',k));
+ window.V2GC={cricket:t.t[0],x01:t.t[1],killer:t.t[2],clock:t.t[3],shanghai:t.t[4],halveit:t.t[5]};const de=document.documentElement.style;[['--v2bg',t.bg],['--v2card',t.card],['--v2ink',t.ink],['--v2mut',t.mut],['--v2line',t.line],['--v2p',t.t[0]],['--v2pf','#fff'],['--v2btn',t.btn],['--v2btnf',t.btnFg]].forEach(([a,b])=>de.setProperty(a,b));safe(()=>localStorage.setItem('cm2.theme',k));
  setG(VG);renderBoard();renderHome();renderDeck();R.querySelectorAll('.trow').forEach((r,j)=>r.classList.toggle('on',j===k));
  safe(()=>{if(host.style.display!=='none')document.querySelector('meta[name=theme-color]').content=t.bg});}
 let VG=gi(S.game);
