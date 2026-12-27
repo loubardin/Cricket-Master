@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-3';   // à changer avec VERSION dans sw.js
+const APPV='v2-4';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9112,7 +9112,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 .head{position:absolute;left:0;right:0;top:0;height:190px;background:var(--g);color:#fff;overflow:hidden}
 .head .top{color:rgba(255,255,255,.75)}
 .sheet{position:absolute;left:0;right:0;top:150px;bottom:0;min-height:calc(100% - 150px);background:var(--cream);border-radius:30px 30px 0 0}
-.fan{position:absolute;left:0;right:0;top:172px;height:180px;touch-action:none;transition:height .35s}
+.fan{position:absolute;left:0;right:0;top:172px;height:180px;touch-action:pan-y;transition:height .35s}
 .pc{position:absolute;left:0;top:0;width:100px;height:150px;border-radius:12px;background:var(--card);border-top:7px solid var(--pc);box-shadow:0 10px 24px rgba(60,45,20,.16),0 0 0 1px rgba(60,45,20,.06);transform-origin:50% 140%;transition:transform .45s cubic-bezier(.2,1.2,.35,1),width .35s,height .35s,opacity .3s;cursor:grab;touch-action:none}
 .pc .pt{position:absolute;left:0;right:0;top:22px;height:70px;display:grid;place-items:center}
 .pc .pt b{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;font:400 34px/1 V2Anton}
