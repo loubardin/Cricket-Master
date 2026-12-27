@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-15';   // à changer avec VERSION dans sw.js
+const APPV='v2-16';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9199,7 +9199,7 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 /* fond uni */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){background-color:var(--v2bg)!important}
 /* rangées : carte blanche à coins arrondis, sans contour noir */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrack{background:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3))!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrack{background:var(--v2row)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrackb{border-color:transparent!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row:has(.num.dead)>.rtrack{background:color-mix(in srgb,var(--v2ink,#111) 4%,var(--v2bg,#f3eee3))!important}
 /* numéros : tuile pleine (comme la carte du choix de jeu) */
@@ -9208,32 +9208,40 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pill{box-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#scores .pc.sc,#scores)::after{border-color:transparent!important}
 /* barre Double / Spew / Triple : pilule noire comme les boutons v2 */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer{background:#141414!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer{background:var(--v2bar)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer::after{border-color:transparent!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:#fff!important}
 /* barre du bas : légende en mono */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) #fbar3 small{font-family:V2Mono!important;font-weight:400!important;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 /* 501 : pavé en tuiles blanches */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 #xkeys .xk{background:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3))!important;box-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 #xkeys .xk{background:var(--v2row)!important;box-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act{box-shadow:none!important}
 /* Killer / Horloge : cartes sans contour noir, fond teinté */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2 rect.ol{stroke:transparent!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--v2ink,#111) 9%,#fff)!important;mix-blend-mode:multiply}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--v2row) 60%,#fff)!important;mix-blend-mode:multiply}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer :is(rect.pkp,rect.pkk){stroke:transparent!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.pkp{fill:color-mix(in srgb,var(--v2ink,#111) 16%,#fff)!important}
-/* contours de texte « BD » -> ombre douce */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .pts),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after{text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .act .pts),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer #bS::after{text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
+/* contours de texte « BD » -> liseré fin */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .pts){text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .act .pts){text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer text.pkno:is(.wo,.pksn){opacity:0!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xr{text-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act .xr{text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
 /* texte noir sur couleur claire (classe v2lt posée par le script) */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pc.sc.act.v2lt :is(.nm,.pts,.mpr,.pts *),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2lt .lbl,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act.v2lt :is(.xn,.xr,.xs,.xco){color:#141414!important;text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer.v2lt :is(#bS)::after{color:#141414!important;text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:#141414!important;text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:is(.m2,.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after{color:#fff!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2.act.v2lt :is(text.pknm,text.pcnm,text.pkno.pkw){fill:#141414!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#x01,#killer) footer{border-radius:99px!important}
+
+/* étiquettes de la barre : couleur de la barre, sauf celle sous le curseur */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:var(--v2barf)!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer #b3::after{color:#fff!important;text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:#141414!important;text-shadow:none!important}
+/* options de couleurs (Réglages > Thème et couleurs) */
+html.v2ui{--v2row:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3));--v2bar:#141414;--v2barf:#fff}
+html.v2ui.v2r-p{--v2row:color-mix(in srgb,var(--v2cur,#888) 20%,var(--v2bg,#f3eee3))}
+html.v2ui.v2r-t{--v2row:color-mix(in srgb,var(--v2p,#888) 16%,var(--v2bg,#f3eee3))}
+html.v2ui.v2b-t{--v2bar:var(--v2btn,#141414);--v2barf:var(--v2btnf,#fff)}
+html.v2ui.v2b-l{--v2bar:var(--v2row);--v2barf:#141414}
+html.v2ui.v2b-p{--v2bar:color-mix(in srgb,var(--v2cur,#888) 32%,var(--v2bg,#f3eee3));--v2barf:#141414}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9393,6 +9401,10 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 #home .top>a{color:var(--ink)}
 .note{font-size:13px}
 @media (prefers-reduced-motion:reduce){.board .ln{animation:none;stroke-dashoffset:0}.board :is(.gr,.tn,.tc,.ta,.tf,.fi){animation:none;opacity:1}.scr,.gc,.pc,.plus{transition:none!important}.pop,.stamp.on,.cap.pop{animation:none!important}}
+
+.bs .bh{margin:22px 0 10px;font:800 20px/1 V2Br;letter-spacing:-.03em}
+.bs .blab{font:400 11px V2Mono;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#777);margin:12px 0 8px}
+.bseg span.on{background:var(--ink,#141414)!important;color:var(--cream,#fff)!important}
 </style>
 <div class="app" id="app">
  <section class="scr" id="home">
@@ -9426,7 +9438,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
   <div class="fade"></div><button class="cta main" id="launchBtn"><span>Lancer la partie</span><span aria-hidden="true">▶</span></button>
  </section>
  <div class="ov" id="ov"></div>
- <div class="bs" id="ts"><div class="grab"></div><h2>Thème</h2><div id="tlist"></div><button class="cta dark" id="tsDone"><span>Terminé</span><span>✓</span></button></div>
+ <div class="bs" id="ts"><div class="grab"></div><h2>Thème</h2><div id="tlist"></div><h3 class="bh">Tableaux de jeu</h3><div class="blab">Fond des rangées</div><div class="seg bseg" id="bRow"><span data-v="n">Gris</span><span data-v="p">Joueur</span><span data-v="t">Thème</span></div><div class="blab">Barre Double · Spew · Triple</div><div class="seg bseg" id="bBar"><span data-v="k">Noire</span><span data-v="t">Thème</span><span data-v="l">Claire</span><span data-v="p">Joueur</span></div><button class="cta dark" id="tsDone"><span>Terminé</span><span>✓</span></button></div>
  <div class="bs" id="bs"><div class="grab"></div><h2>Ajouter</h2>
   <div class="lab">Joueurs enregistrés</div><div class="chips" id="chHum"></div>
   <div class="lab">Bots</div><div class="chips" id="chBot"></div>
@@ -9458,6 +9470,9 @@ let VG=gi(S.game);
 function setG(i){VG=i;S.game=GM[i].k;const c=gc(i);[['--g',c],['--gd',shade(c,-.3)]].forEach(([a,b])=>app.style.setProperty(a,b));R.querySelectorAll('.gname').forEach(e=>e.textContent=GM[i].n);}
 $('tlist').innerHTML=TH.map((t,j)=>`<div class="trow" data-k="${j}"><b>${t.n}</b><span class="sw">${[t.bg,t.t[0],t.acc,t.t[1],t.t[4]].map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>`).join('');
 R.querySelectorAll('.trow').forEach(r=>r.onclick=()=>{fx('ui');setTheme(+r.dataset.k)});
+const BO=(()=>{try{return Object.assign({r:'n',b:'k'},JSON.parse(localStorage.getItem('cm2.board')||'{}'))}catch(e){return {r:'n',b:'k'}}})();
+const applyBO=()=>{const c=document.documentElement.classList;['n','p','t'].forEach(v=>c.toggle('v2r-'+v,BO.r===v));['k','t','l','p'].forEach(v=>c.toggle('v2b-'+v,BO.b===v));[['bRow','r'],['bBar','b']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.v===BO[k])));safe(()=>localStorage.setItem('cm2.board',JSON.stringify(BO)))};
+[['bRow','r'],['bBar','b']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(s=>s.onclick=()=>{fx('ui');BO[k]=s.dataset.v;applyBO()}));applyBO();
 const openSheet=id=>{$('ov').classList.add('on');$(id).classList.add('on')};
 const closeSheets=()=>{$('ov').classList.remove('on');$('ts').classList.remove('on');$('bs').classList.remove('on');$('newName').blur()};
 $('openTheme').onclick=()=>{fx('ui');openSheet('ts')};$('tsDone').onclick=closeSheets;$('ov').onclick=closeSheets;
@@ -9500,7 +9515,7 @@ function renderHome(){const ip=inProgress();$('resume').style.display=ip?'flex':
 $('hStatsV').onclick=()=>safe(()=>document.getElementById('hStats').click());
 $('hHistV').onclick=()=>safe(()=>document.getElementById('hHist').click());
 $('hFriendsV').onclick=()=>safe(()=>window.syOpen());
-$('hSetV').onclick=()=>{safe(()=>document.getElementById('skinT').click());setTimeout(()=>safe(()=>{const p=document.getElementById('xpick');if(!p||p.querySelector('.v2th'))return;const b=document.createElement('button');b.className='skstu v2th';b.textContent='◐ Thème de l’appli';b.onclick=e=>{e.stopPropagation();p.remove();fx('ui');openSheet('ts')};const n=p.querySelector('.skn');n?n.after(b):p.prepend(b)}),60)};
+$('hSetV').onclick=()=>{safe(()=>document.getElementById('skinT').click());setTimeout(()=>safe(()=>{const p=document.getElementById('xpick');if(!p||p.querySelector('.v2th'))return;const b=document.createElement('button');b.className='skstu v2th';b.textContent='◐ Thème et couleurs';b.onclick=e=>{e.stopPropagation();p.remove();fx('ui');openSheet('ts')};const n=p.querySelector('.skn');n?n.after(b):p.prepend(b)}),60)};
 $('resume').onclick=()=>safe(()=>document.getElementById('hResume').click());
 $('replay').onclick=()=>{fx('open');setG(gi(S.game));renderRules();layout();instant('rules');};
 $('newGame').onclick=()=>{fx('open');renderDeck();go('game',1);};
@@ -9687,9 +9702,9 @@ safe(()=>{/* v2-15 : texte noir sur couleur claire */const lum=c=>{const m=(c||'
 const T=(el,c)=>{const l=lum(c);el.classList.toggle('v2lt',l!==null&&l>.3)};let q=0;
 const run=()=>{q=0;const sc=document.querySelector('.screen.on');if(!sc||!/^(game|x01|killer)$/.test(sc.id))return;
 sc.querySelectorAll('#scores .pc.sc,#grid button.num,#xplayers .xc').forEach(e=>T(e,getComputedStyle(e).backgroundColor));
-const th=sc.querySelector('footer .fthumb'),ft=sc.querySelector('footer');if(th&&ft)T(ft,getComputedStyle(th).backgroundColor);
+const th=sc.querySelector('footer .fthumb'),ft=sc.querySelector('footer');if(th&&ft){const bc=getComputedStyle(th).backgroundColor;T(ft,bc);if(lum(bc)!==null)document.documentElement.style.setProperty('--v2cur',bc)}
 sc.querySelectorAll('g.kc2').forEach(g=>T(g,g.style.getPropertyValue('--kc')?getComputedStyle(g.querySelector('rect.halo')||g).fill:''))};
-const sch=()=>{if(!q)q=requestAnimationFrame(run)};['game','x01','killer'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sch).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})});new MutationObserver(sch).observe(document.body,{attributes:true,attributeFilter:['class']});sch()});
+const sch=()=>{if(!q)q=requestAnimationFrame(run)};['game','x01','killer'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sch).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})});new MutationObserver(sch).observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('transitionend',sch,true);sch()});
 safe(()=>{const g=document.getElementById('grid');if(!g)return;const tag=()=>g.querySelectorAll('button.num,.row>.lbl').forEach(e=>e.classList.toggle('v2word',/[a-zA-Z]{2}/.test(e.textContent)));new MutationObserver(tag).observe(g,{childList:true,subtree:true,characterData:true});tag()});
 window.addEventListener('resize',()=>{if(cur==='players')layout();place()});
 })();
