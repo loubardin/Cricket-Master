@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-17';   // à changer avec VERSION dans sw.js
+const APPV='v2-18';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9242,6 +9242,30 @@ html.v2ui.v2r-t{--v2row:color-mix(in srgb,var(--v2p,#888) 16%,var(--v2bg,#f3eee3
 html.v2ui.v2b-t{--v2bar:var(--v2btn,#141414);--v2barf:var(--v2btnf,#fff)}
 html.v2ui.v2b-l{--v2bar:var(--v2row);--v2barf:#141414}
 html.v2ui.v2b-p{--v2bar:color-mix(in srgb,var(--v2cur,#888) 32%,var(--v2bg,#f3eee3));--v2barf:#141414}
+/* éditeur de couleurs */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2cep{display:none;position:fixed;right:10px;top:46%;z-index:60;width:44px;height:44px;border-radius:99px;border:0;background:#141414;color:#fff;font-size:20px;line-height:44px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+html.v2ui.v2ceon #v2cep{display:block}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:61;background:#f7f3ea;color:#141414;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22);overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);font-family:V2In,system-ui,sans-serif}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce.on{transform:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce *{font-family:inherit;box-sizing:border-box}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceh{position:sticky;top:0;background:#f7f3ea;display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px;z-index:2}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceh b{font:800 22px/1 V2Br,sans-serif;letter-spacing:-.03em}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cex{width:36px;height:36px;border-radius:99px;border:0;background:#e9e3d6;font-size:22px;line-height:36px;padding:0;color:#141414}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cet{display:flex;gap:6px;flex-wrap:wrap}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cet span{padding:8px 12px;border-radius:99px;box-shadow:inset 0 0 0 1.5px #d3c8b3;font:700 13px V2In,sans-serif}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cet span.on{background:#141414;color:#fff;box-shadow:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ces{font:400 10.5px V2Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8274;margin:12px 0 4px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cer{padding:10px 0;border-bottom:1px solid #e6dfd0}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cel{display:flex;justify-content:space-between;align-items:center;font:700 15px V2In,sans-serif;margin-bottom:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cer0{border:0;background:none;color:#8a8274;font:400 11px V2Mono,monospace;text-transform:uppercase;letter-spacing:.06em;padding:4px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cep{display:flex;gap:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cep label{position:relative;flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:99px;background:#fff;font:700 13px V2In,sans-serif;overflow:hidden}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cep label i{width:22px;height:22px;border-radius:99px;flex:none;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);background-image:repeating-linear-gradient(45deg,#ddd 0 3px,#fff 3px 6px)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cep label.set i{background-image:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cep input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef{display:flex;gap:8px;margin-top:16px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef button{flex:1;padding:12px 8px;border-radius:99px;border:0;font:700 13px V2In,sans-serif;background:#e9e3d6;color:#141414}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef .ceoff{background:#141414;color:#fff}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9405,6 +9429,8 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 .bs .bh{margin:22px 0 10px;font:800 20px/1 V2Br;letter-spacing:-.03em}
 .bs .blab{font:400 11px V2Mono;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#777);margin:12px 0 8px}
 .bseg span.on{background:var(--ink,#141414)!important;color:var(--cream,#fff)!important}
+.bs .cc2{display:block;width:100%;margin:18px 0 0;padding:14px 18px;border:0;border-radius:20px;background:var(--card,#fff);color:var(--ink,#151515);text-align:left;font:800 16px V2Br}
+.bs .cc2 small{display:block;margin-top:4px;font:400 12.5px/1.35 V2In;color:var(--mut,#8a8274)}
 </style>
 <div class="app" id="app">
  <section class="scr" id="home">
@@ -9438,7 +9464,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
   <div class="fade"></div><button class="cta main" id="launchBtn"><span>Lancer la partie</span><span aria-hidden="true">▶</span></button>
  </section>
  <div class="ov" id="ov"></div>
- <div class="bs" id="ts"><div class="grab"></div><h2>Thème</h2><div id="tlist"></div><h3 class="bh">Tableaux de jeu</h3><div class="blab">Fond des rangées</div><div class="seg bseg" id="bRow"><span data-v="n">Gris</span><span data-v="p">Joueur</span><span data-v="t">Thème</span></div><div class="blab">Barre Double · Spew · Triple</div><div class="seg bseg" id="bBar"><span data-v="k">Noire</span><span data-v="t">Thème</span><span data-v="l">Claire</span><span data-v="p">Joueur</span></div><button class="cta dark" id="tsDone"><span>Terminé</span><span>✓</span></button></div>
+ <div class="bs" id="ts"><div class="grab"></div><h2>Thème</h2><div id="tlist"></div><h3 class="bh">Tableaux de jeu</h3><div class="blab">Fond des rangées</div><div class="seg bseg" id="bRow"><span data-v="n">Gris</span><span data-v="p">Joueur</span><span data-v="t">Thème</span></div><div class="blab">Barre Double · Spew · Triple</div><div class="seg bseg" id="bBar"><span data-v="k">Noire</span><span data-v="t">Thème</span><span data-v="l">Claire</span><span data-v="p">Joueur</span></div><button class="cc2" id="bCC">🎨 Couleurs détaillées<small>Règle le fond, le texte et le contour de chaque élément, en direct pendant la partie</small></button><button class="cta dark" id="tsDone"><span>Terminé</span><span>✓</span></button></div>
  <div class="bs" id="bs"><div class="grab"></div><h2>Ajouter</h2>
   <div class="lab">Joueurs enregistrés</div><div class="chips" id="chHum"></div>
   <div class="lab">Bots</div><div class="chips" id="chBot"></div>
@@ -9470,6 +9496,7 @@ let VG=gi(S.game);
 function setG(i){VG=i;S.game=GM[i].k;const c=gc(i);[['--g',c],['--gd',shade(c,-.3)]].forEach(([a,b])=>app.style.setProperty(a,b));R.querySelectorAll('.gname').forEach(e=>e.textContent=GM[i].n);}
 $('tlist').innerHTML=TH.map((t,j)=>`<div class="trow" data-k="${j}"><b>${t.n}</b><span class="sw">${[t.bg,t.t[0],t.acc,t.t[1],t.t[4]].map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>`).join('');
 R.querySelectorAll('.trow').forEach(r=>r.onclick=()=>{fx('ui');setTheme(+r.dataset.k)});
+$('bCC').onclick=()=>{fx('ui');closeSheets();setTimeout(()=>window.V2CE&&window.V2CE.open(),350)};
 const BO=(()=>{try{return Object.assign({r:'n',b:'k'},JSON.parse(localStorage.getItem('cm2.board')||'{}'))}catch(e){return {r:'n',b:'k'}}})();
 const applyBO=()=>{const c=document.documentElement.classList;['n','p','t'].forEach(v=>c.toggle('v2r-'+v,BO.r===v));['k','t','l','p'].forEach(v=>c.toggle('v2b-'+v,BO.b===v));[['bRow','r'],['bBar','b']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.v===BO[k])));safe(()=>localStorage.setItem('cm2.board',JSON.stringify(BO)))};
 [['bRow','r'],['bBar','b']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(s=>s.onclick=()=>{fx('ui');BO[k]=s.dataset.v;applyBO()}));applyBO();
@@ -9708,6 +9735,63 @@ const sch=()=>{if(!q)q=requestAnimationFrame(run)};['game','x01','killer'].forEa
 safe(()=>{const g=document.getElementById('grid');if(!g)return;const tag=()=>g.querySelectorAll('button.num,.row>.lbl').forEach(e=>e.classList.toggle('v2word',/[a-zA-Z]{2}/.test(e.textContent)));new MutationObserver(tag).observe(g,{childList:true,subtree:true,characterData:true});tag()});
 window.addEventListener('resize',()=>{if(cur==='players')layout();place()});
 })();
+/* ===== v2-18 : éditeur de couleurs des tableaux (mode exploration) ===== */
+(()=>{try{
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const P='html.v2ui'+[0,1,2,3,4,5,6,7,8,9].map(i=>':not(#q'+i+')').join('')+':not(#qz) ';
+const B=':is(#game,#x01,#killer)';
+const TH=`body:not(.m2):not(.m3) ${B} footer #bS::after,body.m2 ${B} footer #b2::after,body.m3 ${B} footer #b3::after`;
+/* [clé, groupe, libellé, {f:fond, t:texte, c:contour}] — chaque propriété : [sélecteurs, (couleur)=>déclarations] */
+const bgc=c=>`background:${c}!important;background-image:none!important`,col=c=>`color:${c}!important;text-shadow:none!important`,fil=c=>`fill:${c}!important`;
+const D=[
+['ecran','Tous','Fond de l’écran',{f:[B,bgc]}],
+['barre','Tous','Barre Double · Spew · Triple',{f:[`${B} footer`,c=>`background:${c}!important`],t:[`${B} footer :is(#b2,#b3,#bS),${B} footer :is(#b2,#b3,#bS)::after,${B} footer .bt`,col],c:[`${B} footer`,c=>`box-shadow:inset 0 0 0 2.5px ${c}!important`]}],
+['curseur','Tous','Curseur (Spew / Double / Triple)',{f:[`${B} footer .fthumb`,bgc],t:[TH,col],c:[`${B} footer .fthumb`,c=>`box-shadow:inset 0 0 0 2.5px ${c}!important`]}],
+['legende','Tous','Légende et icônes du bas',{t:[`${B} #fbar3,${B} #fbar3 *`,c=>`color:${c}!important;opacity:1!important`],c:[`${B} #fbar3 svg *`,c=>`stroke:${c}!important`]}],
+['rang','Cricket','Rangées',{f:['#game #grid>.row>.rtrack',bgc],c:['#game #grid>.row>.rtrackb',c=>`border-color:${c}!important`]}],
+['rangf','Cricket','Rangées fermées',{f:['#game #grid>.row:has(.num.dead)>.rtrack',bgc]}],
+['num','Cricket','Numéros',{f:['#game #grid button.num:not(.dead)',c=>`${bgc(c)};box-shadow:0 0 0 3.5px ${c}!important`],t:['#game #grid button.num:not(.dead) .lbl',col],c:['#game #grid button.num:not(.dead)',c=>`box-shadow:0 0 0 3.5px ${c}!important`]}],
+['numf','Cricket','Numéros fermés',{f:['#game #grid button.num.dead',c=>`${bgc(c)};box-shadow:0 0 0 3.5px ${c}!important`],t:['#game #grid button.num.dead .lbl',col]}],
+['marq','Cricket','Marques ( / X Ⓧ )',{t:['#game #grid .mw svg path',c=>`stroke:${c}!important`],f:['#game #grid .mw .disc',fil]}],
+['carA','Cricket','Carte du joueur qui joue',{f:['#game #scores .pc.sc.act',bgc],t:['#game #scores .pc.sc.act :is(.nm,.pts,.pts *,.mpr,.mpr b)',col],c:['#game #scores .pc.sc.act',c=>`box-shadow:inset 0 0 0 2.5px ${c}!important`]}],
+['carI','Cricket','Cartes des autres joueurs',{f:['#game #scores .pc.sc:not(.act)',bgc],t:['#game #scores .pc.sc:not(.act) :is(.nm,.pts,.pts *,.mpr,.mpr b)',col],c:['#game #scores .pc.sc:not(.act)',c=>`box-shadow:inset 0 0 0 2px ${c}!important`]}],
+['pill','Cricket','Pastilles des lancers',{f:['#game #scores .pill',bgc],t:['#game #scores .pill,#game #scores .pill *',col],c:['#game #scores .pill',c=>`box-shadow:inset 0 0 0 1.5px ${c}!important`]}],
+['xcA','501','Carte du joueur qui joue',{f:['#x01 .xc.act',bgc],t:['#x01 .xc.act :is(.xn,.xr,.xs,.xco)',col],c:['#x01 .xc.act',c=>`box-shadow:inset 0 0 0 2.5px ${c}!important`]}],
+['xcI','501','Autres joueurs',{f:['#x01 .xc:not(.act)',bgc],t:['#x01 .xc:not(.act) :is(.xn,.xr,.xs,.xco)',col],c:['#x01 .xc:not(.act)',c=>`box-shadow:inset 0 0 0 2px ${c}!important`]}],
+['xk','501','Touches du pavé',{f:['#x01 #xkeys .xk',bgc],t:['#x01 #xkeys .xk,#x01 #xkeys .xk *',col],c:['#x01 #xkeys .xk',c=>`box-shadow:inset 0 0 0 2px ${c}!important`]}],
+['xp','501','Pastilles des lancers',{f:['#x01 .pill',bgc],t:['#x01 .pill,#x01 .pill *',col],c:['#x01 .pill',c=>`box-shadow:inset 0 0 0 1.5px ${c}!important`]}],
+['kA','Killer','Carte du joueur qui joue',{f:['#killer g.kc2.act rect.halo',fil],t:['#killer g.kc2.act :is(text.pknm,text.pcnm,text.pkno.pkw)',fil],c:['#killer g.kc2.act rect.ol',c=>`stroke:${c}!important`]}],
+['kI','Killer','Cartes des autres joueurs',{f:['#killer g.kc2:not(.act) rect.ol',fil],t:['#killer g.kc2:not(.act) :is(text.pknm,text.pcnm,text.pkno.pkw)',fil],c:['#killer g.kc2:not(.act) rect.ol',c=>`stroke:${c}!important`]}],
+['kp','Killer','Cases (vies, fléchettes)',{f:['#killer :is(rect.pkp,rect.pkhp)',fil],t:['#killer g.kc2 text.fN:not(.pkno)',fil],c:['#killer :is(rect.pkp,rect.pkhp)',c=>`stroke:${c}!important;stroke-width:4px!important`]}]
+];
+const PN={f:'Fond',t:'Texte',c:'Contour'};
+let V={};try{V=JSON.parse(LS.g('cm2.cc')||'{}')||{}}catch(e){V={}}
+const st=document.createElement('style');st.id='v2cc';document.body.appendChild(st);
+const css=()=>{let o='';D.forEach(([k,,,pr])=>['f','t','c'].forEach(p=>{const v=V[k+'.'+p];if(!v||!pr[p])return;const[s,fn]=pr[p];o+=s.split(/,(?![^()]*\))/).map(x=>P+x.trim()).join(',')+'{'+fn(v)+'}\n'}));st.textContent=o;LS.s('cm2.cc',Object.keys(V).length?JSON.stringify(V):null)};
+/* valeur actuelle (pour pré-remplir le sélecteur) */
+const hex=c=>{const m=(c||'').match(/[\d.]+/g);if(!m||m.length<3)return '#888888';return '#'+m.slice(0,3).map(x=>(+x|0).toString(16).padStart(2,'0')).join('')};
+const cur=(k,p)=>{const pr=D.find(d=>d[0]===k)[3][p];const sel=pr[0].split(/,(?![^()]*\))/)[0].replace(/::after$/,'');let e=null;try{e=document.querySelector(sel.replace(/^body[^ ]* /,''))}catch(x){}if(!e)return '#888888';const cs=getComputedStyle(e);
+  if(e instanceof SVGElement)return hex(p==='c'?cs.stroke:cs.fill);return hex(p==='f'?cs.backgroundColor:p==='t'?cs.color:(cs.borderTopColor))};
+/* interface */
+const pill=document.createElement('button');pill.id='v2cep';pill.textContent='🎨';pill.setAttribute('aria-label','Couleurs');
+const pan=document.createElement('div');pan.id='v2ce';
+const G=[['Tous','Tous les tableaux'],['Cricket','Cricket · Shanghai · Halve-it · Horloge'],['501','501'],['Killer','Killer']];
+let tab=(()=>{const s=document.querySelector('.screen.on');return s&&s.id==='x01'?'501':s&&s.id==='killer'?'Killer':'Cricket'})();
+const draw=()=>{pan.innerHTML=`<div class="ceh"><b>Couleurs</b><button class="cex" aria-label="Fermer">×</button></div><div class="cet">${G.map(([g,l])=>`<span data-g="${g}" class="${g===tab?'on':''}">${g==='Cricket'?'Cricket…':g}</span>`).join('')}</div><div class="ces">${G.find(x=>x[0]===tab)[1]}</div>`+
+  D.filter(d=>d[1]===tab).map(([k,,l,pr])=>`<div class="cer"><div class="cel">${l}${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0" data-k="${k}">défaut</button>`:''}</div><div class="cep">${['f','t','c'].filter(p=>pr[p]).map(p=>`<label class="${V[k+'.'+p]?'set':''}"><i style="background:${V[k+'.'+p]||'transparent'}"></i>${PN[p]}<input type="color" data-k="${k}" data-p="${p}" value="${V[k+'.'+p]||'#888888'}"></label>`).join('')}</div></div>`).join('')+
+  `<div class="cef"><button class="ceall">Tout réinitialiser</button><button class="ceoff">Quitter le mode couleurs</button></div>`;
+  pan.querySelector('.cex').onclick=()=>pan.classList.remove('on');
+  pan.querySelectorAll('.cet span').forEach(s=>s.onclick=()=>{tab=s.dataset.g;draw()});
+  pan.querySelectorAll('input[type=color]').forEach(i=>{i.addEventListener('focus',()=>{if(!V[i.dataset.k+'.'+i.dataset.p])i.value=cur(i.dataset.k,i.dataset.p)},{once:true});i.addEventListener('pointerdown',()=>{if(!V[i.dataset.k+'.'+i.dataset.p])i.value=cur(i.dataset.k,i.dataset.p)},{once:true});
+    i.oninput=()=>{V[i.dataset.k+'.'+i.dataset.p]=i.value;css();const l=i.parentElement;l.classList.add('set');l.querySelector('i').style.background=i.value};i.onchange=()=>draw()});
+  pan.querySelectorAll('.cer0').forEach(b=>b.onclick=()=>{['f','t','c'].forEach(p=>delete V[b.dataset.k+'.'+p]);css();draw()});
+  pan.querySelector('.ceall').onclick=()=>{if(!Object.keys(V).length)return;V={};css();draw()};
+  pan.querySelector('.ceoff').onclick=()=>setOn(false)};
+const setOn=on=>{LS.s('cm2.ccOn',on?'1':null);document.documentElement.classList.toggle('v2ceon',on);if(!on)pan.classList.remove('on')};
+pill.onclick=()=>{const s=document.querySelector('.screen.on');if(s&&s.id==='x01')tab='501';else if(s&&s.id==='killer')tab='Killer';else if(s&&s.id==='game')tab='Cricket';draw();pan.classList.toggle('on')};
+document.body.append(pill,pan);css();setOn(LS.g('cm2.ccOn')==='1');
+window.V2CE={open:()=>{setOn(true);draw();pan.classList.add('on')}};
+}catch(e){console.error(e)}})();
 
 </script>
 </body>
