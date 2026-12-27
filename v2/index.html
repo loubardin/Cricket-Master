@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-19';   // à changer avec VERSION dans sw.js
+const APPV='v2-20';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9798,8 +9798,8 @@ const draw=()=>{const L=D.filter(d=>d[1]===tab);pan.classList.toggle('bar',mode=
     pan.querySelector('.cesw').onclick=()=>{pos=pos==='top'?'bottom':'top';LS.s('cm2.ccPos',pos);draw()};
     pan.querySelector('.celi').onclick=()=>{mode='list';draw()};
   }else{
-  pan.innerHTML=`<div class="ceh"><b>Couleurs</b><button class="cex" aria-label="Fermer">×</button></div><div class="cet">${G.map(([g,l])=>`<span data-g="${g}" class="${g===tab?'on':''}">${g==='Cricket'?'Cricket…':g}</span>`).join('')}</div><div class="ces">${G.find(x=>x[0]===tab)[1]} · touche un nom pour l’éditer en petit</div>`+
-  L.map(([k,,l,pr],n)=>`<div class="cer"><div class="cel"><span class="cego" data-n="${n}">${l} <em>↗</em></span>${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0" data-k="${k}">défaut</button>`:''}</div><div class="cep">${chips(k,pr)}</div></div>`).join('')+
+  pan.innerHTML=`<div class="ceh"><b>Couleurs</b><button class="cex" aria-label="Fermer">×</button></div><div class="cet">${G.map(([g,l])=>`<span data-g="${g}" class="${g===tab?'on':''}">${g==='Cricket'?'Cricket…':g}</span>`).join('')}</div><div class="ces">${G.find(x=>x[0]===tab)[1]} · lance une partie, puis touche un nom pour le régler en voyant le tableau</div>`+
+  L.map(([k,,l,pr],n)=>`<div class="cer"><div class="cel"><span class="cego" data-n="${n}">${l} <em>›</em></span>${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0" data-k="${k}">défaut</button>`:''}</div><div class="cep">${chips(k,pr)}</div></div>`).join('')+
   `<div class="cef"><button class="ceall">Tout réinitialiser</button><button class="ceoff">Quitter le mode couleurs</button></div>`;
   pan.querySelector('.cex').onclick=()=>pan.classList.remove('on');
   pan.querySelectorAll('.cet span').forEach(s=>s.onclick=()=>{tab=s.dataset.g;sel=0;draw()});
