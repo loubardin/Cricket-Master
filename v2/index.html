@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-11';   // à changer avec VERSION dans sw.js
+const APPV='v2-12';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9163,6 +9163,25 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 @media (prefers-reduced-motion:reduce){html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#sync,#prof,#hist,#ask,#draw,#win) *{transition:none!important;animation:none!important}}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvemp{font:400 14px/1.45 V2In!important;color:var(--v2mut)!important;margin:4px 6px 0!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst[hidden]{display:none!important}
+/* ===== historique : cartes avec bande de couleur du jeu ===== */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hg{position:relative;background:var(--v2card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;padding:14px 44px 14px 22px!important;overflow:hidden;margin-bottom:10px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--gc,var(--v2p))}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgt b{font:800 20px V2Br!important;letter-spacing:-.03em!important;color:var(--v2ink)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgt em{font:700 10px V2Mono!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--v2mut)!important;font-style:normal!important;margin-left:6px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgm{font:700 10px V2Mono!important;letter-spacing:.08em!important;color:var(--v2mut)!important;margin-top:4px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgp{gap:6px!important;margin-top:10px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgp>span{border:0!important;box-shadow:inset 0 0 0 1.5px var(--v2line)!important;background:transparent!important;border-radius:99px!important;padding:6px 12px!important;font:800 13px V2Br!important;color:var(--v2ink)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgp>span i{font:400 16px V2Anton!important;font-style:normal!important;margin-left:4px;color:inherit!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hgp>span.w{background:var(--gc,var(--v2p))!important;box-shadow:none!important;color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .hdel{border:0!important;box-shadow:none!important;background:transparent!important;color:var(--v2mut)!important;top:10px!important;right:8px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stn{font:700 10px V2Mono!important;letter-spacing:.08em!important;color:var(--v2mut)!important;text-transform:uppercase}
+/* statistiques : tableau sobre */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stw{background:var(--v2card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt td{font:400 16px V2Anton!important;color:var(--v2ink)!important;border:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt td.sn span{font:800 15px V2Br!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt :is(td,th).on{background:color-mix(in srgb,var(--v2p) 12%,transparent)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt tr{border:0!important;box-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt tbody tr+tr td{box-shadow:inset 0 1px 0 var(--v2line)!important}
 /* ===== v2 : tableaux de jeu, style épuré (mêmes proportions) ===== */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){--accent:var(--v2p);--accimg:none;--m-strong:transparent;--m-strongtx:var(--v2ink);--ink:var(--v2ink);--m-ink:var(--v2ink);--mute:var(--v2mut);--bub-bw:0px;--fbw:0px;--bw:0px;--ol:transparent;--tol:transparent;--m-home:var(--v2bg);--page:var(--v2bg);--m-bg:var(--v2bg);--m-cell:var(--v2card);--hi:var(--v2card);--panel:var(--v2card);--mn-cbw:0px;--mn-cbh:0px;
  background:var(--v2bg)!important;background-image:none!important;color:var(--v2ink)}
@@ -9691,6 +9710,10 @@ setTheme(TK);syncFmt();layout();renderRules();
 vis(!on0||on0.id==='home'||on0.id==='setup');
 /* profil joueur (couleur, nom, photo) modifié dans l'appli : on redessine les cartes */
 new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(x=>x.id==='prof'||x.id==='roster'))){A=A.map(n=>n);Object.keys(els).forEach(n=>{els[n].remove();delete els[n]});safe(()=>{const sn=(S.names||[]).slice(0,S.n||0).filter(n=>n&&!PH(n));if(sn.length===A.length)A=sn});layout();renderHome()}}).observe(document.body,{childList:true});
+/* historique : couleur du jeu sur chaque carte */
+safe(()=>{const h=document.getElementById('hist');if(!h)return;const M={'cricket':'cricket','501':'x01','301':'x01','701':'x01','killer':'killer','l’horloge':'clock',"l'horloge":'clock','horloge':'clock','shanghai':'shanghai','halve-it':'halveit'};
+ const tag=()=>h.querySelectorAll('.hg').forEach(c=>{const t=((c.querySelector('.hgt b')||{}).textContent||'').trim().toLowerCase();const k=M[t];const col=k&&window.V2GC&&V2GC[k];if(col&&c.style.getPropertyValue('--gc')!==col)c.style.setProperty('--gc',col)});
+ new MutationObserver(tag).observe(h,{childList:true,subtree:true});tag()});
 /* tableaux : libellés en lettres (Double, Triple, Bulle) en petit, chiffres en grand */
 safe(()=>{const g=document.getElementById('grid');if(!g)return;const tag=()=>g.querySelectorAll('button.num,.row>.lbl').forEach(e=>e.classList.toggle('v2word',/[a-zA-Z]{2}/.test(e.textContent)));new MutationObserver(tag).observe(g,{childList:true,subtree:true,characterData:true});tag()});
 window.addEventListener('resize',()=>{if(cur==='players')layout();place()});
