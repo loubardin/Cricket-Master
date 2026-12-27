@@ -21,14 +21,14 @@ const linkOf=n=>{n=String(n||'');if(SY.me&&SY.me.local===n)return SY.me.h;for(co
 const localOf=h=>SY.me&&SY.me.h===h?SY.me.local:SY.fr[h]?SY.fr[h].local:(SY.pc[h]&&SY.pc[h].name)||h.toUpperCase();
 const linkedNames=()=>{const s=new Set();if(SY.me)s.add(SY.me.local);Object.values(SY.fr).forEach(f=>s.add(f.local));return s};
 window.syHandle=linkOf;window.syMeName=()=>SY.me?SY.me.local:null;
-window.syMine=r=>!r.ext||!!(SY.me&&rPeople(r).includes(SY.me.local));   /* historique principal : parties de ce téléphone + celles où je joue ailleurs */
+window.syMine=r=>!r.ext||!!r.own||!!(SY.me&&rPeople(r).includes(SY.me.local));   /* historique principal : parties de ce téléphone + celles où je joue ailleurs */
 
 /* ---------- parties venues d'autres téléphones : traduites avec les surnoms de ce téléphone ---------- */
 function trRec(gid,raw){let r;try{r=JSON.parse(raw.j)}catch(e){return null}const hm={};(raw.hm||[]).forEach(([n,h])=>hm[n]=h);const L=linkedNames();
   const tr=n=>{if(!n||isBot(n))return n;const h=hm[n];if(h)return localOf(h);return L.has(n)?n+'*':n};
   r.p=(r.p||[]).map(x=>{const y=Object.assign({},x);if(y.members&&y.members.length){y.members=y.members.map(tr);y.name=y.members.join(' & ')}else y.name=tr(y.name);return y});
   if(r.fin)r.fin=tr(r.fin);if(r.log)r.log=r.log.map(e=>{const c=e.slice();if(c[1])c[1]=tr(c[1]);return c});
-  r.id=gid;r.gid=gid;r.ext=1;return r}
+  r.id=gid;r.gid=gid;r.ext=1;if(SY.me&&raw.by===SY.me.h)r.own=1;return r}
 function extInject(){HIST=HIST.filter(r=>!r.ext);Object.entries(EXT).forEach(([gid,raw])=>{if(SY.del[gid])return;const r=trRec(gid,raw);if(r)HIST.push(r)})}
 extInject();
 
@@ -48,7 +48,7 @@ async function pullGames(){if(!SY.me)return 0;const hs=[SY.me.h,...Object.keys(S
   for(let i=0;i<hs.length;i+=6)(await Promise.all(hs.slice(i,i+6).map(h=>api('idx/'+h,'GET',undefined,'?shallow=true').catch(()=>null)))).forEach(o=>Object.assign(ix,o||{}));
   const want=Object.keys(ix).filter(g=>!g.startsWith(SY.ph+'-')&&!SY.del[g]&&(!EXT[g]||(typeof ix[g]==='number'&&ix[g]>(EXT[g].u||0))));
   for(let i=0;i<want.length;i+=6){const part=await Promise.all(want.slice(i,i+6).map(g=>api('games/'+g).then(v=>[g,v]).catch(()=>[g,null])));
-    part.forEach(([g,v])=>{if(v&&v.j){EXT[g]={j:v.j,hm:v.hm||[],src:v.src,u:typeof ix[g]==='number'?ix[g]:0};n++}})}
+    part.forEach(([g,v])=>{if(v&&v.j){EXT[g]={j:v.j,hm:v.hm||[],src:v.src,by:v.by||null,u:typeof ix[g]==='number'?ix[g]:0};n++}})}
   if(n)extSave();return n}
 
 /* ---------- profils officiels ---------- */
@@ -129,6 +129,25 @@ function pinAsk(h,txt,no){return new Promise(ok=>{const o=el('div','');o.id='syp
      if(!okp){toast('CODE REQUIS POUR '+f.local,'🔒',true);return}   /* pas de code : pas de partie avec ce joueur */
      (f.unl=f.unl||{})[k]=1;sySave()}
    return _l.apply(this,a)}}
+/* ---------- reprendre son @profil sur un autre téléphone (lf-512) ----------
+   preuve : le code secret du profil. Ensuite on rapatrie toutes les parties indexées sous ce profil,
+   on recrée les joueurs et on relie les amis présents dans ces parties. */
+async function reclaim(h,p){const nm=String(p.name||h).toUpperCase().slice(0,8);
+  if(!ROSTER.some(r=>r.name===nm))ROSTER.push({name:nm,color:p.color||PCOLS[ROSTER.length%PCOLS.length]});else if(p.color)ROSTER.find(r=>r.name===nm).color=p.color;store.set(K_R,ROSTER);
+  if(p.music)try{VSND[nm]=p.music;vsSave()}catch(e){}
+  SY.me={h,local:nm};SY.v2=1;SY.myPin=1;delete SY.fr[h];sySave();
+  for(const k in EXT)if(EXT[k].by===undefined)delete EXT[k].u;   /* re-télécharge pour connaître l'auteur */
+  const n=await pullGames();
+  /* amis : les @profils présents dans mes parties */
+  const hs=new Set();Object.values(EXT).forEach(r=>(r.hm||[]).forEach(([,x])=>{if(x!==h)hs.add(x)}));
+  for(const x of hs){if(SY.fr[x])continue;const pp=await getP(x);if(pp){linkFriend(x);if(SY.fr[x])SY.fr[x].ask=0}}
+  /* joueurs sans @profil (et pas des bots) : ajoutés à la liste des joueurs */
+  extInject();const seen=new Set(ROSTER.map(r=>r.name));
+  HIST.filter(r=>r.ext).forEach(r=>(r.p||[]).forEach(x=>(x.members&&x.members.length?x.members:[x.name]).forEach(m=>{m=String(m||'').replace(/\*$/,'');if(m&&!isBot(m)&&!/^J\d+$/.test(m)&&!seen.has(m)){seen.add(m);ROSTER.push({name:m,color:PCOLS[ROSTER.length%PCOLS.length]})}})));
+  store.set(K_R,ROSTER);sySave();extSave();
+  toast('@'+h.toUpperCase()+' REPRIS · '+n+' PARTIE'+(n>1?'S':'')+' RÉCUPÉRÉE'+(n>1?'S':''),'👋',true);
+  try{if($('hist').classList.contains('on'))renderHist()}catch(e){}
+  sync(true)}
 /* ---------- synchro complète ---------- */
 let busy=false,again=false;
 async function sync(manual){if(busy){again=true;return}if(!navigator.onLine&&!manual)return;busy=true;setSt('Synchronisation…');
@@ -160,7 +179,11 @@ function draw(){const o=$('sync');if(!o)return;const me=SY.me,F=Object.entries(S
     h+=`<div class="sybox"><h3>Crée ton @pseudo</h3><p class="syhint">Ton pseudo unique : tes amis le tapent pour t’ajouter (lettres, chiffres, _).</p>
       <div class="syrow"><span class="syat">@</span><input id="syH" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pseudo" value="${esc(V.q)}"></div>
       <p class="syhint">Qui es-tu parmi les joueurs de ce téléphone ?</p><div class="sych">${R.map(r=>`<button data-meis="${esc(r.name)}" class="${V.mel===r.name?'on':''}" style="--pc:${r.color}"><b></b>${esc(r.name)}</button>`).join('')}</div>
-      ${V.err?`<p class="syerr">${esc(V.err)}</p>`:''}<button class="sybt acc" data-mk>Créer mon pseudo</button></div>`;o.innerHTML=h;bindIn();return}
+      ${V.err?`<p class="syerr">${esc(V.err)}</p>`:''}<button class="sybt acc" data-mk>Créer mon pseudo</button></div>
+    <div class="sybox"><h3>Déjà un @pseudo ?</h3><p class="syhint">Sur un autre téléphone : tape ton pseudo et ton code secret à 4 chiffres. Ton profil et tout ton historique reviennent ici.</p>
+      <div class="syrow"><span class="syat">@</span><input id="syRH" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pseudo" value="${esc(V.rh||'')}"></div>
+      <div class="syrow"><input id="syRC" type="password" inputmode="numeric" maxlength="4" placeholder="code ••••"></div>
+      ${V.rerr?`<p class="syerr">${esc(V.rerr)}</p>`:''}<button class="sybt" data-rc ${V.busy?'disabled':''}>${V.busy?'Récupération…':'Reprendre mon profil'}</button></div>`;o.innerHTML=h;bindIn();return}
   h+=`<div class="sybox syme"><div class="symh">${dot(pcol(me.local))}<div><strong>@${esc(me.h)}</strong><small>${esc(me.local)} · donne ce pseudo à tes amis</small></div></div>
       <div class="sypin"><span>🔒 Code secret : <b>${SY.myPin?'activé':'désactivé'}</b></span><button class="sysm" data-pin>${V.pin?'Fermer':SY.myPin?'Changer':'Activer'}</button></div>
       ${V.pin?`<p class="syhint">4 chiffres. Jamais demandé sur ton téléphone. Sur celui d’un ami, on le tape une fois par soirée pour que la partie compte sur ton profil.</p><div class="syrow"><input id="syP" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="sysm" data-pinok>Enregistrer</button>${SY.myPin?'<button class="sysm" data-pinoff>Désactiver</button>':''}</div>`:''}</div>
@@ -172,7 +195,7 @@ function draw(){const o=$('sync');if(!o)return;const me=SY.me,F=Object.entries(S
   if(O.length)h+=`<h3 class="sysec">En attente <i>${O.length}</i></h3><div class="syl">${O.map(k=>`<div class="syf"><div><strong>@${esc(k)}</strong><small>demande envoyée</small></div><button class="sysm" data-cx="${esc(k)}">Annuler</button></div>`).join('')}</div>`;
   h+=`<button class="sybt" data-now>Synchroniser maintenant</button>`;
   o.innerHTML=h;bindIn()}
-function bindIn(){['syH','syF'].forEach(id=>{const i=$(id);if(i)i.addEventListener('input',()=>{i.value=i.value.toLowerCase().replace(/[^a-z0-9_]/g,'');V.q=i.value})})}
+function bindIn(){['syH','syF','syRH'].forEach(id=>{const i=$(id);if(i)i.addEventListener('input',()=>{i.value=i.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(id==='syRH')V.rh=i.value;else V.q=i.value})})}
 function open(){let o=$('sync');if(o)o.remove();o=el('div','ov');o.id='sync';document.body.append(o);SY.open=1;V={q:'',err:'',busy:0};draw();requestAnimationFrame(()=>o.classList.add('on'));SFX.open();
   o.addEventListener('click',onClick);sync(true)}
 window.syOpen=open;
@@ -184,6 +207,15 @@ async function onClick(e){const t=e.target,o=$('sync'),q=s=>t.closest(s);
   if(q('[data-mk]')){const h=(($('syH')||{}).value||'').toLowerCase();V.q=h;V.err='';if(!hOk(h)){V.err='Pseudo : 2 à 15 caractères, lettres, chiffres ou _';draw();return}if(!V.mel){V.err='Choisis qui tu es';draw();return}
     try{const ex=await api('profiles/'+h);if(ex){V.err='@'+h+' est déjà pris';draw();return}SY.me={h,local:V.mel};SY.v2=1;delete SY.fr[h];sySave();await pushMe();haptic();SFX.lead();toast('PSEUDO @'+h.toUpperCase()+' CRÉÉ','',true);V.q='';draw();sync(true)}
     catch(err){SY.me=null;V.err='Pas de connexion';draw()}return}
+  if(q('[data-rc]')){if(V.busy)return;const h=(($('syRH')||{}).value||'').toLowerCase(),c=(($('syRC')||{}).value||'').replace(/\D/g,'');V.rh=h;V.rerr='';
+    if(!hOk(h)){V.rerr='Tape ton pseudo';draw();return}if(c.length!==4){V.rerr='Le code fait 4 chiffres';draw();return}
+    V.busy=1;draw();
+    try{const p=await api('profiles/'+h);
+      if(!p){V.busy=0;V.rerr='@'+h+' n’existe pas';draw();return}
+      if(!p.pin){V.busy=0;V.rerr='Ce profil n’a pas de code secret. Sur ton autre téléphone : Amis → Code secret → Activer, puis réessaie.';draw();return}
+      if(pinH(h,c)!==p.pin){V.busy=0;V.rerr='Code faux';SFX.err();draw();return}
+      await reclaim(h,p);V.busy=0;V.rh='';V.q='';haptic();SFX.lead();draw()}
+    catch(err){V.busy=0;V.rerr='Pas de connexion';draw()}return}
   if(q('[data-pin]')){haptic();V.pin=!V.pin;draw();const i=$('syP');if(i)i.focus();return}
   if(q('[data-pinok]')){const c=(($('syP')||{}).value||'').replace(/\D/g,'');if(c.length!==4){toast('4 CHIFFRES','',true);SFX.err();return}
     try{await api('profiles/'+SY.me.h,'PATCH',{pin:pinH(SY.me.h,c)});SY.myPin=1;sySave();V.pin=0;haptic();SFX.lead();toast('CODE SECRET ACTIVÉ','🔒',true);draw()}catch(e){toast('PAS DE CONNEXION','',true)}return}
