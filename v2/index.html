@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-2';   // à changer avec VERSION dans sw.js
+const APPV='v2-3';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9174,7 +9174,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 </style>
 <div class="app" id="app">
  <section class="scr" id="home">
-  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a></span><a id="openTheme">Thème ◐</a></div>
+  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a> · <a id="hFriendsV">Amis</a></span><a id="openTheme">Thème ◐</a></div>
   <h1 class="brand">Cricket<br>Master</h1>
   <div class="board" id="board"></div>
   <div class="rp" id="resume"><span class="rpbar" id="rsBar"></span><div><small>PARTIE EN COURS</small><strong id="rsTxt"></strong></div><i>▶</i></div>
@@ -9260,6 +9260,7 @@ function renderHome(){const ip=inProgress();$('resume').style.display=ip?'flex':
  $('board').style.bottom=`calc(${108+cards*76+14}px + env(safe-area-inset-bottom))`;}
 $('hStatsV').onclick=()=>safe(()=>document.getElementById('hStats').click());
 $('hHistV').onclick=()=>safe(()=>document.getElementById('hHist').click());
+$('hFriendsV').onclick=()=>safe(()=>window.syOpen());
 $('resume').onclick=()=>safe(()=>document.getElementById('hResume').click());
 $('replay').onclick=()=>{fx('open');setG(gi(S.game));renderRules();layout();instant('rules');};
 $('newGame').onclick=()=>{fx('open');renderDeck();go('game',1);};

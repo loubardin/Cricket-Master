@@ -171,6 +171,10 @@ window.syOfficial=n=>{const h=linkOf(n);if(!h||(SY.me&&SY.me.h===h))return null;
   return{T:s.T||{},rows:(s.rows||[]).map(([g,c,w,kl,kv])=>`<tr><td class="sn">${esc(GNAME[g]||g)}</td><td>${+c}</td><td>${+w}</td><td>${c?Math.round(w*100/c):0} %</td><td class="pk">${kl?`<b>${esc(kv)}</b><small>${esc(kl)}</small>`:''}</td></tr>`),rec:(s.rec||[]).map(([k,v])=>[esc(k),esc(v)])}};
 
 /* ---------- écran « Amis » ---------- */
+const rcBox=()=>`<div class="sybox"><h3>Déjà un @pseudo ?</h3><p class="syhint">Sur un autre téléphone : tape ton pseudo et ton code secret à 4 chiffres. Ton profil et tout ton historique reviennent ici.</p>
+      <div class="syrow"><span class="syat">@</span><input id="syRH" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pseudo" value="${esc(V.rh||'')}"></div>
+      <div class="syrow"><input id="syRC" type="password" inputmode="numeric" maxlength="4" placeholder="code ••••"></div>
+      ${V.rerr?`<p class="syerr">${esc(V.rerr)}</p>`:''}<button class="sybt" data-rc ${V.busy?'disabled':''}>${V.busy?'Récupération…':'Reprendre mon profil'}</button></div>`;
 let V={q:'',err:'',busy:0};
 const dot=(c)=>`<b style="--pc:${c||'#999'}"></b>`;
 function draw(){const o=$('sync');if(!o)return;const me=SY.me,F=Object.entries(SY.fr).sort((a,b)=>a[1].local.localeCompare(b[1].local)),I=Object.entries(SY.inq),O=Object.keys(SY.out).filter(h=>!SY.fr[h]),A=F.filter(([,f])=>f.ask);
@@ -180,13 +184,11 @@ function draw(){const o=$('sync');if(!o)return;const me=SY.me,F=Object.entries(S
       <div class="syrow"><span class="syat">@</span><input id="syH" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pseudo" value="${esc(V.q)}"></div>
       <p class="syhint">Qui es-tu parmi les joueurs de ce téléphone ?</p><div class="sych">${R.map(r=>`<button data-meis="${esc(r.name)}" class="${V.mel===r.name?'on':''}" style="--pc:${r.color}"><b></b>${esc(r.name)}</button>`).join('')}</div>
       ${V.err?`<p class="syerr">${esc(V.err)}</p>`:''}<button class="sybt acc" data-mk>Créer mon pseudo</button></div>
-    <div class="sybox"><h3>Déjà un @pseudo ?</h3><p class="syhint">Sur un autre téléphone : tape ton pseudo et ton code secret à 4 chiffres. Ton profil et tout ton historique reviennent ici.</p>
-      <div class="syrow"><span class="syat">@</span><input id="syRH" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pseudo" value="${esc(V.rh||'')}"></div>
-      <div class="syrow"><input id="syRC" type="password" inputmode="numeric" maxlength="4" placeholder="code ••••"></div>
-      ${V.rerr?`<p class="syerr">${esc(V.rerr)}</p>`:''}<button class="sybt" data-rc ${V.busy?'disabled':''}>${V.busy?'Récupération…':'Reprendre mon profil'}</button></div>`;o.innerHTML=h;bindIn();return}
+    ${rcBox()}`;o.innerHTML=h;bindIn();return}
   h+=`<div class="sybox syme"><div class="symh">${dot(pcol(me.local))}<div><strong>@${esc(me.h)}</strong><small>${esc(me.local)} · donne ce pseudo à tes amis</small></div></div>
       <div class="sypin"><span>🔒 Code secret : <b>${SY.myPin?'activé':'désactivé'}</b></span><button class="sysm" data-pin>${V.pin?'Fermer':SY.myPin?'Changer':'Activer'}</button></div>
       ${V.pin?`<p class="syhint">4 chiffres. Jamais demandé sur ton téléphone. Sur celui d’un ami, on le tape une fois par soirée pour que la partie compte sur ton profil.</p><div class="syrow"><input id="syP" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="sysm" data-pinok>Enregistrer</button>${SY.myPin?'<button class="sysm" data-pinoff>Désactiver</button>':''}</div>`:''}</div>
+    <button class="sysm syrco" data-rco>${V.rco?'Fermer':'Reprendre un autre @pseudo (code secret)'}</button>${V.rco?rcBox():''}
     <div class="sybox"><h3>Ajouter un ami</h3><div class="syrow"><span class="syat">@</span><input id="syF" maxlength="15" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="son pseudo" value="${esc(V.q)}"><button class="sysm acc" data-send ${V.busy?'disabled':''}>Envoyer</button></div>
       ${V.err?`<p class="syerr">${esc(V.err)}</p>`:'<p class="syhint">Dès qu’il accepte, toutes vos parties sont partagées, même les anciennes.</p>'}</div>`;
   if(I.length)h+=`<h3 class="sysec">Demandes reçues <i>${I.length}</i></h3><div class="syl">${I.map(([k,x])=>`<div class="syf syrq">${dot(x.color)}<div><strong>${esc(x.n)}</strong><small>@${esc(k)} veut être ton ami</small></div><button class="sysm" data-no="${esc(k)}">Refuser</button><button class="sysm acc" data-yes="${esc(k)}">Accepter</button></div>`).join('')}</div>`;
@@ -214,8 +216,9 @@ async function onClick(e){const t=e.target,o=$('sync'),q=s=>t.closest(s);
       if(!p){V.busy=0;V.rerr='@'+h+' n’existe pas';draw();return}
       if(!p.pin){V.busy=0;V.rerr='Ce profil n’a pas de code secret. Sur ton autre téléphone : Amis → Code secret → Activer, puis réessaie.';draw();return}
       if(pinH(h,c)!==p.pin){V.busy=0;V.rerr='Code faux';SFX.err();draw();return}
-      await reclaim(h,p);V.busy=0;V.rh='';V.q='';haptic();SFX.lead();draw()}
+      await reclaim(h,p);V.busy=0;V.rh='';V.q='';V.rco=0;haptic();SFX.lead();draw()}
     catch(err){V.busy=0;V.rerr='Pas de connexion';draw()}return}
+  if(q('[data-rco]')){haptic();V.rco=!V.rco;V.rerr='';draw();return}
   if(q('[data-pin]')){haptic();V.pin=!V.pin;draw();const i=$('syP');if(i)i.focus();return}
   if(q('[data-pinok]')){const c=(($('syP')||{}).value||'').replace(/\D/g,'');if(c.length!==4){toast('4 CHIFFRES','',true);SFX.err();return}
     try{await api('profiles/'+SY.me.h,'PATCH',{pin:pinH(SY.me.h,c)});SY.myPin=1;sySave();V.pin=0;haptic();SFX.lead();toast('CODE SECRET ACTIVÉ','🔒',true);draw()}catch(e){toast('PAS DE CONNEXION','',true)}return}
@@ -269,6 +272,7 @@ document.head.append(el('style','',`
 #sync .syrq{box-shadow:inset 0 0 0 2.5px var(--accent)}
 #sync .sysm.sure{background:#c0392b;color:#fff;box-shadow:none}
 #sync .syqr{align-self:center;background:#fff;padding:8px;border-radius:12px}#sync .syqr svg{display:block;width:min(60vw,240px);height:auto}
+#sync .syrco{align-self:flex-start;margin:-4px 0 2px}
 #sync .sypin{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 14px "Lbl",sans-serif;color:var(--ink)}
 #sypin{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #sypin .sypb{width:min(340px,100%);display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:24px;background:var(--m-home,#f7f2e5);box-shadow:0 0 0 5px var(--accent),0 12px 30px rgba(0,0,0,.3)}
