@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-14';   // à changer avec VERSION dans sw.js
+const APPV='v2-15';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9195,6 +9195,45 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc .xn[data-ini]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.mpr,.pill,.pill *){font-family:V2In!important;font-weight:700!important;letter-spacing:0!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.pts,.pts *){font-family:V2Br!important;font-weight:800!important;letter-spacing:-.03em!important}
+/* ===== v2-15 : DA v2 en peinture seule (aucune taille / position modifiée) ===== */
+/* fond uni */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){background-color:var(--v2bg)!important}
+/* rangées : carte blanche à coins arrondis, sans contour noir */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrack{background:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3))!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrackb{border-color:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row:has(.num.dead)>.rtrack{background:color-mix(in srgb,var(--v2ink,#111) 4%,var(--v2bg,#f3eee3))!important}
+/* numéros : tuile pleine (comme la carte du choix de jeu) */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.dead{background:#cfc9bc!important;box-shadow:0 0 0 3.5px #cfc9bc!important}
+/* cartes joueurs */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pill{box-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#scores .pc.sc,#scores)::after{border-color:transparent!important}
+/* barre Double / Spew / Triple : pilule noire comme les boutons v2 */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer{background:#141414!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer::after{border-color:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:#fff!important}
+/* barre du bas : légende en mono */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) #fbar3 small{font-family:V2Mono!important;font-weight:400!important;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+/* 501 : pavé en tuiles blanches */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 #xkeys .xk{background:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3))!important;box-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act{box-shadow:none!important}
+/* Killer / Horloge : cartes sans contour noir, fond teinté */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2 rect.ol{stroke:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--v2ink,#111) 9%,#fff)!important;mix-blend-mode:multiply}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer :is(rect.pkp,rect.pkk){stroke:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.pkp{fill:color-mix(in srgb,var(--v2ink,#111) 16%,#fff)!important}
+/* contours de texte « BD » -> ombre douce */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .pts),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after{text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .act .pts),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer #bS::after{text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer text.pkno:is(.wo,.pksn){opacity:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xr{text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act .xr{text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
+/* texte noir sur couleur claire (classe v2lt posée par le script) */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pc.sc.act.v2lt :is(.nm,.pts,.mpr,.pts *),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2lt .lbl,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act.v2lt :is(.xn,.xr,.xs,.xco){color:#141414!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer.v2lt :is(#bS)::after{color:#141414!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:#141414!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:is(.m2,.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after{color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2.act.v2lt :is(text.pknm,text.pcnm,text.pkno.pkw){fill:#141414!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#x01,#killer) footer{border-radius:99px!important}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9644,6 +9683,13 @@ safe(()=>{const h=document.getElementById('hist');if(!h)return;const M={'cricket
  const tag=()=>h.querySelectorAll('.hg').forEach(c=>{const t=((c.querySelector('.hgt b')||{}).textContent||'').trim().toLowerCase();const k=M[t];const col=k&&window.V2GC&&V2GC[k];if(col&&c.style.getPropertyValue('--gc')!==col)c.style.setProperty('--gc',col)});
  new MutationObserver(tag).observe(h,{childList:true,subtree:true});tag()});
 /* tableaux : libellés en lettres (Double, Triple, Bulle) en petit, chiffres en grand */
+safe(()=>{/* v2-15 : texte noir sur couleur claire */const lum=c=>{const m=(c||'').match(/[\d.]+/g);if(!m||m.length<3||(m[3]!==undefined&&+m[3]<.5))return null;const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(+m[0])+.7152*f(+m[1])+.0722*f(+m[2])};
+const T=(el,c)=>{const l=lum(c);el.classList.toggle('v2lt',l!==null&&l>.3)};let q=0;
+const run=()=>{q=0;const sc=document.querySelector('.screen.on');if(!sc||!/^(game|x01|killer)$/.test(sc.id))return;
+sc.querySelectorAll('#scores .pc.sc,#grid button.num,#xplayers .xc').forEach(e=>T(e,getComputedStyle(e).backgroundColor));
+const th=sc.querySelector('footer .fthumb'),ft=sc.querySelector('footer');if(th&&ft)T(ft,getComputedStyle(th).backgroundColor);
+sc.querySelectorAll('g.kc2').forEach(g=>T(g,g.style.getPropertyValue('--kc')?getComputedStyle(g.querySelector('rect.halo')||g).fill:''))};
+const sch=()=>{if(!q)q=requestAnimationFrame(run)};['game','x01','killer'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sch).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']})});new MutationObserver(sch).observe(document.body,{attributes:true,attributeFilter:['class']});sch()});
 safe(()=>{const g=document.getElementById('grid');if(!g)return;const tag=()=>g.querySelectorAll('button.num,.row>.lbl').forEach(e=>e.classList.toggle('v2word',/[a-zA-Z]{2}/.test(e.textContent)));new MutationObserver(tag).observe(g,{childList:true,subtree:true,characterData:true});tag()});
 window.addEventListener('resize',()=>{if(cur==='players')layout();place()});
 })();
