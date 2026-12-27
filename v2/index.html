@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-6';   // à changer avec VERSION dans sw.js
+const APPV='v2-7';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9028,6 +9028,93 @@ const ROST=()=>(safe(()=>ROSTER)||[]).filter(r=>r&&r.name);
 const teamsAllowed=()=>S.game==='cricket'||S.game==='x01';
 
 /* ---------- polices (document, utilisables dans le Shadow DOM) ---------- */
+document.documentElement.classList.add('v2ui');{const st=document.createElement('style');st.id='v2ov';st.textContent=`/* ===== v2 : fenêtres de l'appli (amis, réglages, profils, historique, stats, notes, avant/fin de partie) au style v2.
+   Portée limitée à ces fenêtres : les tableaux de jeu ne changent pas. ===== */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#ask,#draw,#win,#knum,#knext,#betask,#bill,#roster,#ppick,#xpick,#sypin){
+ --ink:var(--v2ink);--m-ink:var(--v2ink);--m-strong:var(--v2line);--mn-cbw:0px;--mn-cbh:0px;--mn-cbc:transparent;--m-strongtx:var(--v2ink);--accent:var(--v2p);--accimg:none;--btx:#fff;--mute:var(--v2mut);--ui-sub:var(--v2mut);--m-sub:var(--v2mut);
+ --ol:var(--v2line);--tol:transparent;--m-home:var(--v2bg);--page:var(--v2bg);--ui-bg:var(--v2bg);--m-bg:var(--v2bg);--hi:var(--v2card);--panel:var(--v2card);--ui-card:var(--v2card);--m-card:var(--v2card);--m-cell:var(--v2card);--ui-line:var(--v2line);--m-line:var(--v2line);--ui-track:var(--v2line);--bub-bw:1.5px;--fbw:1.5px;--bw:1.5px;
+ color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#ask,#draw,#win,#knum,#knext,#betask,#bill,#roster,#ppick).on{background:var(--v2bg)!important;background-image:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#ask,#draw,#win,#knum,#knext,#betask,#bill,#roster,#ppick,#xpick,#sypin),
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#ask,#draw,#win,#knum,#knext,#betask,#bill,#roster,#ppick,#xpick,#sypin) *{font-family:V2In,-apple-system,system-ui,sans-serif!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-synthesis:none}
+/* titres */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#roster,#knum,#knext,#betask,#bill,#ppick) h2{font:800 34px/1 V2Br!important;letter-spacing:-.045em!important;color:var(--v2ink)!important;text-transform:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#roster,#knum,#knext,#betask,#bill,#ppick) h3{font:800 18px/1.15 V2Br!important;letter-spacing:-.03em!important;color:var(--v2ink)!important;text-transform:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes) .ovh{padding-top:max(14px,env(safe-area-inset-top))}
+/* bouton fermer : rond doux */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#roster,#ppick) .circ{background:var(--v2card)!important;box-shadow:none!important;border:0!important;width:42px!important;height:42px!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#info,#notes,#roster,#ppick) .circ svg{stroke:var(--v2ink)!important;stroke-width:2!important}
+/* encadrés → cartes douces sans contour épais */
+html.v2ui:not(#a):not(#b):not(#c) #sync .sybox,html.v2ui:not(#a):not(#b):not(#c) #sync .syf,html.v2ui:not(#a):not(#b):not(#c) #prof .prl>button,html.v2ui:not(#a):not(#b):not(#c) #prof .prv,html.v2ui:not(#a):not(#b):not(#c) #hist .hcard,html.v2ui:not(#a):not(#b):not(#c) #hist .hrow,html.v2ui:not(#a):not(#b):not(#c) #notes .nrow{background:var(--v2card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .sybox{padding:16px!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .syhint,html.v2ui:not(#a):not(#b):not(#c) #sync .syst,html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#notes,#prof) .hempty{font:400 13px/1.45 V2In!important;color:var(--v2mut)!important;text-transform:none!important;letter-spacing:0!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .syst{font:700 10.5px V2Mono!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .symh strong{font:800 22px V2Br!important;letter-spacing:-.03em}
+html.v2ui:not(#a):not(#b):not(#c) #sync .syerr{font:700 13px V2In!important;color:#d43d3d!important}
+/* champs */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#ppick,#roster,#prof,#betask) input{border:1.5px solid var(--v2line)!important;border-radius:999px!important;background:var(--v2bg)!important;color:var(--v2ink)!important;font:700 16px V2In!important;box-shadow:none!important;padding:12px 16px!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .syat{font:800 20px V2Br!important;color:var(--v2mut)!important}
+/* boutons */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#notes,#info,#roster,#ppick,#betask,#bill) :is(.sybt,.sysm,.big,.fcsh,.prvt,.prami,.prb,.hbk button){border:1.5px solid var(--v2line)!important;box-shadow:none!important;border-radius:999px!important;background:transparent!important;color:var(--v2ink)!important;font:700 14px V2In!important;text-transform:none!important;letter-spacing:0!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .sybt{min-height:50px;font:800 16px V2Br!important;padding:12px 18px!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#notes,#ppick,#betask) :is(.acc,.sybt.acc,.sysm.acc){background:var(--v2p)!important;border-color:var(--v2p)!important;color:var(--v2pf)!important}
+html.v2ui:not(#a):not(#b):not(#c) #sync .sybt.acc{background:var(--v2btn)!important;border-color:var(--v2btn)!important;color:var(--v2btnf)!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prami{background:var(--v2card)!important;border:0!important;justify-content:space-between;font:800 18px V2Br!important;border-radius:20px!important;padding:16px 18px!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prb{border:0!important;font:700 11px V2Mono!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--v2mut)!important;padding:8px 0!important}
+/* pastilles / sélecteurs (seg) */
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#notes,#xpick,#ppick,#betask,#knum) .seg,html.v2ui:not(#a):not(#b):not(#c) #xpick .sksw{background:transparent!important;border:0!important;box-shadow:none!important;gap:6px!important;padding:0!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#notes,#xpick,#ppick,#betask,#knum) .seg>button,html.v2ui:not(#a):not(#b):not(#c) #xpick .sksw>button,html.v2ui:not(#a):not(#b):not(#c) #hist .stg>button{border:0!important;box-shadow:inset 0 0 0 1.5px var(--v2line)!important;border-radius:999px!important;background:transparent!important;color:var(--v2ink)!important;font:700 14px V2In!important;text-transform:none!important;letter-spacing:0!important;padding:10px 14px!important;min-height:0!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#sync,#prof,#hist,#notes,#xpick,#ppick,#betask,#knum) .seg>button:is(.sel,.on),html.v2ui:not(#a):not(#b):not(#c) #xpick .sksw>button.on,html.v2ui:not(#a):not(#b):not(#c) #hist .stg>button.on{background:var(--v2p)!important;color:var(--v2pf)!important;box-shadow:none!important}
+html.v2ui:not(#a):not(#b):not(#c) #hist .htabs{background:transparent!important}
+/* réglages (petite fenêtre) */
+html.v2ui:not(#a):not(#b):not(#c) #xpick{background:var(--v2bg)!important;border:0!important;border-radius:26px!important;box-shadow:0 24px 60px rgba(0,0,0,.28)!important;outline:0!important}
+html.v2ui:not(#a):not(#b):not(#c) #xpick .skn{gap:8px!important}
+html.v2ui:not(#a):not(#b):not(#c) #xpick :is(.skgo,.skprof){border:0!important;box-shadow:none!important;border-radius:16px!important;background:var(--v2card)!important;color:var(--v2ink)!important;font:800 15px V2Br!important;text-transform:none!important}
+html.v2ui:not(#a):not(#b):not(#c) #xpick :is(.skstu,.sksbx){border:0!important;box-shadow:none!important;border-radius:999px!important;background:var(--v2btn)!important;color:var(--v2btnf)!important;font:800 15px V2Br!important}
+html.v2ui:not(#a):not(#b):not(#c) #xpick .skp>span,html.v2ui:not(#a):not(#b):not(#c) #xpick .crow span{font:700 14px V2In!important;color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) #xpick .skv{font:700 10px V2Mono!important;color:var(--v2mut)!important;letter-spacing:.12em}
+/* profils joueurs : cartes */
+html.v2ui:not(#a):not(#b):not(#c) #prof .mcard .mcn,html.v2ui:not(#a):not(#b):not(#c) #prof .fcn{font-family:V2Br!important;font-weight:800!important;letter-spacing:-.03em!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prh h2{font:800 34px V2Br!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prc{background:var(--v2card)!important;border:0!important;box-shadow:none!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prtag{font:700 11px V2Mono!important;letter-spacing:.1em;color:var(--v2mut)!important}
+html.v2ui:not(#a):not(#b):not(#c) #prof .prs{font:800 18px V2Br!important}
+/* stats / historique : tableaux */
+html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#prof,#info) table{font:400 13px V2In!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#prof,#info) th{font:700 10px V2Mono!important;letter-spacing:.12em!important;color:var(--v2mut)!important;text-transform:uppercase}
+/* confirmation, tirage, numéros killer, victoire */
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw,#win,#knum,#knext) :is(button,.big){border:0!important;box-shadow:none!important;border-radius:999px!important;font:800 18px V2Br!important;text-transform:none!important;letter-spacing:-.01em!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw,#win,#knum,#knext) :is(#askYes,#drawGo,#bRematch,.acc){background:var(--v2p)!important;color:var(--v2pf)!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw,#win,#knum,#knext) :is(#askNo,#drawAgain,.dark,.light){background:var(--v2card)!important;color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw,#win,#knum,#knext) :is(h1,h2,#wName,.wn){font-family:V2Br!important;font-weight:800!important;letter-spacing:-.04em!important;color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) #sypin .sypb{background:var(--v2bg)!important;box-shadow:0 24px 60px rgba(0,0,0,.3)!important;border:0!important}
+html.v2ui:not(#a):not(#b):not(#c) #sypin input{border:1.5px solid var(--v2line)!important;border-radius:16px!important;background:var(--v2card)!important;color:var(--v2ink)!important}
+
+/* sélecteurs à curseur glissant (ancienne appli) → pastilles séparées */
+html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#notes,#prof,#sync) .seg.mini,html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#notes,#prof,#sync) .seg.mini.htabs{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;gap:6px!important;outline:0!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#notes,#prof,#sync) .seg.mini::before,html.v2ui:not(#a):not(#b):not(#c) :is(#hist,#notes,#prof,#sync) .seg.mini::after{display:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) :is(.asw,.dsw){display:flex!important;gap:10px!important;box-shadow:none!important;height:auto!important;background:transparent!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) .hth{display:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) :is(.asw,.dsw)>button{flex:1;height:58px!important;transition:transform .15s!important}
+html.v2ui:not(#a):not(#b):not(#c) #ask #askNo,html.v2ui:not(#a):not(#b):not(#c) #draw #drawAgain{background:var(--v2card)!important;color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) #ask #askYes,html.v2ui:not(#a):not(#b):not(#c) #draw #drawGo{background:var(--v2btn)!important;color:var(--v2btnf)!important}
+html.v2ui:not(#a):not(#b):not(#c) #ask .q{font:800 30px/1.08 V2Br!important;letter-spacing:-.04em!important;color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw,#win) .note,html.v2ui:not(#a):not(#b):not(#c) #win #wDet{font:400 14px/1.45 V2In!important;color:var(--v2mut)!important}
+html.v2ui:not(#a):not(#b):not(#c) #ask #askSum{background:var(--v2card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important}
+html.v2ui:not(#a):not(#b):not(#c) #ask #askSum:has(.ast:empty){display:none!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw .slot{background:var(--v2card)!important;box-shadow:none!important;border-radius:20px!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw .slot.lock{background:var(--pc,var(--v2p))!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw .slot:not(.lock) *{color:var(--v2ink)!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw .slot *{font-family:V2Br!important;font-weight:800!important;letter-spacing:-.02em!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw .slot.lock *{color:#fff!important}
+html.v2ui:not(#a):not(#b):not(#c) #draw h2,html.v2ui:not(#a):not(#b):not(#c) #draw .dt{font:800 34px V2Br!important;letter-spacing:-.04em!important;color:var(--v2ink)!important;text-transform:none!important}
+html.v2ui:not(#a):not(#b):not(#c) #win #bRematch{background:var(--v2btn)!important;color:var(--v2btnf)!important;height:58px!important}
+html.v2ui:not(#a):not(#b):not(#c) #win button:not(#bRematch){background:var(--v2card)!important;color:var(--v2ink)!important;border:0!important}
+
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) :is(.asw,.dsw)::before,html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) :is(.asw,.dsw)::after{display:none!important}
+html.v2ui:not(#a):not(#b):not(#c) :is(#ask,#draw) :is(.asw,.dsw)>button{scale:none!important;transform:none!important;margin:0!important;min-width:0!important;width:auto!important;border:0!important;box-shadow:none!important;outline:0!important;font:800 17px V2Br!important}
+html.v2ui:not(#a):not(#b):not(#c) #hist .seg.mini>button{padding:9px 8px!important;font-size:13px!important;white-space:nowrap!important;flex:1 1 auto}
+`;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
 R.innerHTML=`<style>:host{all:initial}
@@ -9239,7 +9326,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');vo
 
 /* ---------- thème ---------- */
 function setTheme(k){TK=k;const t=TH[k],v={'--cream':t.bg,'--card':t.card,'--ink':t.ink,'--mut':t.mut,'--line':t.line,'--acc':t.acc,'--accFg':t.accFg,'--btn':t.btn,'--btnFg':t.btnFg};
- Object.entries(v).forEach(([a,b])=>app.style.setProperty(a,b));safe(()=>localStorage.setItem('cm2.theme',k));
+ Object.entries(v).forEach(([a,b])=>app.style.setProperty(a,b));
+ const de=document.documentElement.style;[['--v2bg',t.bg],['--v2card',t.card],['--v2ink',t.ink],['--v2mut',t.mut],['--v2line',t.line],['--v2p',t.t[0]],['--v2pf','#fff'],['--v2btn',t.btn],['--v2btnf',t.btnFg]].forEach(([a,b])=>de.setProperty(a,b));safe(()=>localStorage.setItem('cm2.theme',k));
  setG(VG);renderBoard();renderHome();renderDeck();R.querySelectorAll('.trow').forEach((r,j)=>r.classList.toggle('on',j===k));
  safe(()=>{if(host.style.display!=='none')document.querySelector('meta[name=theme-color]').content=t.bg});}
 let VG=gi(S.game);
