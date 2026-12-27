@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-18';   // à changer avec VERSION dans sw.js
+const APPV='v2-19';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9266,6 +9266,18 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef{display:flex;gap:8px;margin-top:16px}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef button{flex:1;padding:12px 8px;border-radius:99px;border:0;font:700 13px V2In,sans-serif;background:#e9e3d6;color:#141414}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cef .ceoff{background:#141414;color:#fff}
+/* mode « petit » : une barre avec un seul élément, en haut ou en bas */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce.bar{height:auto;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce.bar.top{bottom:auto;top:0;border-radius:0 0 24px 24px;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;transform:translateY(-105%)}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce.bar.on{transform:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceb{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceb button{flex:none;width:38px;height:38px;border-radius:99px;border:0;background:#e9e3d6;color:#141414;font:700 20px/38px V2In,sans-serif;padding:0}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceb .cebn{flex:1;min-width:0;text-align:center;font:800 16px/1.15 V2Br,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .ceb .cebn small{display:block;font:400 10px V2Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8274;margin-bottom:2px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cer0.inl{flex:none;align-self:center}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cego{cursor:pointer}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce .cego em{font-style:normal;color:#8a8274;font-size:13px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #v2ce.bar .cep label{padding:8px;gap:6px;min-width:0;white-space:nowrap}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9777,16 +9789,27 @@ const pill=document.createElement('button');pill.id='v2cep';pill.textContent='�
 const pan=document.createElement('div');pan.id='v2ce';
 const G=[['Tous','Tous les tableaux'],['Cricket','Cricket · Shanghai · Halve-it · Horloge'],['501','501'],['Killer','Killer']];
 let tab=(()=>{const s=document.querySelector('.screen.on');return s&&s.id==='x01'?'501':s&&s.id==='killer'?'Killer':'Cricket'})();
-const draw=()=>{pan.innerHTML=`<div class="ceh"><b>Couleurs</b><button class="cex" aria-label="Fermer">×</button></div><div class="cet">${G.map(([g,l])=>`<span data-g="${g}" class="${g===tab?'on':''}">${g==='Cricket'?'Cricket…':g}</span>`).join('')}</div><div class="ces">${G.find(x=>x[0]===tab)[1]}</div>`+
-  D.filter(d=>d[1]===tab).map(([k,,l,pr])=>`<div class="cer"><div class="cel">${l}${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0" data-k="${k}">défaut</button>`:''}</div><div class="cep">${['f','t','c'].filter(p=>pr[p]).map(p=>`<label class="${V[k+'.'+p]?'set':''}"><i style="background:${V[k+'.'+p]||'transparent'}"></i>${PN[p]}<input type="color" data-k="${k}" data-p="${p}" value="${V[k+'.'+p]||'#888888'}"></label>`).join('')}</div></div>`).join('')+
+let mode='list',pos=LS.g('cm2.ccPos')||'top',sel=0;
+const chips=(k,pr)=>['f','t','c'].filter(p=>pr[p]).map(p=>`<label class="${V[k+'.'+p]?'set':''}"><i style="background:${V[k+'.'+p]||'transparent'}"></i>${PN[p]}<input type="color" data-k="${k}" data-p="${p}" value="${V[k+'.'+p]||'#888888'}"></label>`).join('');
+const draw=()=>{const L=D.filter(d=>d[1]===tab);pan.classList.toggle('bar',mode==='bar');pan.classList.toggle('top',mode==='bar'&&pos==='top');
+  if(mode==='bar'){if(sel>=L.length)sel=0;const[k,,l,pr]=L[sel];
+    pan.innerHTML=`<div class="ceb"><button class="cenv" data-d="-1" aria-label="Précédent">‹</button><div class="cebn"><small>${tab==='Cricket'?'Cricket…':tab} · ${sel+1}/${L.length}</small>${l}</div><button class="cenv" data-d="1" aria-label="Suivant">›</button><button class="cesw" aria-label="Déplacer en haut ou en bas">${pos==='top'?'↓':'↑'}</button><button class="celi" aria-label="Liste">☰</button></div><div class="cep">${chips(k,pr)}${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0 inl" data-k="${k}">défaut</button>`:''}</div>`;
+    pan.querySelectorAll('.cenv').forEach(b=>b.onclick=()=>{sel=(sel+ +b.dataset.d+L.length)%L.length;draw()});
+    pan.querySelector('.cesw').onclick=()=>{pos=pos==='top'?'bottom':'top';LS.s('cm2.ccPos',pos);draw()};
+    pan.querySelector('.celi').onclick=()=>{mode='list';draw()};
+  }else{
+  pan.innerHTML=`<div class="ceh"><b>Couleurs</b><button class="cex" aria-label="Fermer">×</button></div><div class="cet">${G.map(([g,l])=>`<span data-g="${g}" class="${g===tab?'on':''}">${g==='Cricket'?'Cricket…':g}</span>`).join('')}</div><div class="ces">${G.find(x=>x[0]===tab)[1]} · touche un nom pour l’éditer en petit</div>`+
+  L.map(([k,,l,pr],n)=>`<div class="cer"><div class="cel"><span class="cego" data-n="${n}">${l} <em>↗</em></span>${['f','t','c'].some(p=>V[k+'.'+p])?`<button class="cer0" data-k="${k}">défaut</button>`:''}</div><div class="cep">${chips(k,pr)}</div></div>`).join('')+
   `<div class="cef"><button class="ceall">Tout réinitialiser</button><button class="ceoff">Quitter le mode couleurs</button></div>`;
   pan.querySelector('.cex').onclick=()=>pan.classList.remove('on');
-  pan.querySelectorAll('.cet span').forEach(s=>s.onclick=()=>{tab=s.dataset.g;draw()});
-  pan.querySelectorAll('input[type=color]').forEach(i=>{i.addEventListener('focus',()=>{if(!V[i.dataset.k+'.'+i.dataset.p])i.value=cur(i.dataset.k,i.dataset.p)},{once:true});i.addEventListener('pointerdown',()=>{if(!V[i.dataset.k+'.'+i.dataset.p])i.value=cur(i.dataset.k,i.dataset.p)},{once:true});
+  pan.querySelectorAll('.cet span').forEach(s=>s.onclick=()=>{tab=s.dataset.g;sel=0;draw()});
+  pan.querySelectorAll('.cego').forEach(s=>s.onclick=()=>{sel=+s.dataset.n;mode='bar';draw()});
+  pan.querySelector('.ceall').onclick=()=>{if(!Object.keys(V).length)return;V={};css();draw()};
+  pan.querySelector('.ceoff').onclick=()=>setOn(false)}
+  pan.querySelectorAll('input[type=color]').forEach(i=>{const pre=()=>{if(!V[i.dataset.k+'.'+i.dataset.p])i.value=cur(i.dataset.k,i.dataset.p)};i.addEventListener('focus',pre,{once:true});i.addEventListener('pointerdown',pre,{once:true});
     i.oninput=()=>{V[i.dataset.k+'.'+i.dataset.p]=i.value;css();const l=i.parentElement;l.classList.add('set');l.querySelector('i').style.background=i.value};i.onchange=()=>draw()});
   pan.querySelectorAll('.cer0').forEach(b=>b.onclick=()=>{['f','t','c'].forEach(p=>delete V[b.dataset.k+'.'+p]);css();draw()});
-  pan.querySelector('.ceall').onclick=()=>{if(!Object.keys(V).length)return;V={};css();draw()};
-  pan.querySelector('.ceoff').onclick=()=>setOn(false)};
+};
 const setOn=on=>{LS.s('cm2.ccOn',on?'1':null);document.documentElement.classList.toggle('v2ceon',on);if(!on)pan.classList.remove('on')};
 pill.onclick=()=>{const s=document.querySelector('.screen.on');if(s&&s.id==='x01')tab='501';else if(s&&s.id==='killer')tab='Killer';else if(s&&s.id==='game')tab='Cricket';draw();pan.classList.toggle('on')};
 document.body.append(pill,pan);css();setOn(LS.g('cm2.ccOn')==='1');
