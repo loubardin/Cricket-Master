@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-12';   // à changer avec VERSION dans sw.js
+const APPV='v2-13';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9271,6 +9271,22 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl g.kc2.act rect.pkk{fill:var(--kc)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid :is(button.num,.row>.lbl).v2word.v2word,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2word.v2word .lbl{font-size:15px!important;font-family:V2Br!important;font-weight:800!important;letter-spacing:.02em!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xk.bull .lbl{line-height:1!important;font-size:1em!important}
+/* ===== couleurs vives des joueurs + avatars ===== */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .pc.sc.act,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act{background:var(--pc,var(--v2p))!important;box-shadow:0 10px 24px color-mix(in srgb,var(--pc,var(--v2p)) 40%,transparent)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .pc.sc.act :is(.nm,.pts,.mpr),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act *{color:#fff!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .pc.sc:not(.act),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc:not(.act){opacity:1!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .pc.sc:not(.act) .pts,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc:not(.act) .xs{color:var(--pc,var(--v2ink))!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .rtrack{background:color-mix(in srgb,var(--pc,var(--v2p)) 26%,var(--v2card))!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num{color:var(--pc,var(--v2ink))!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl g.kc2.act rect.halo{fill:var(--kc)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl g.kc2:not(.act){opacity:1!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl g.kc2:not(.act) text.pcnm{fill:var(--kc)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ini]::before{content:attr(data-ini);display:inline-grid;place-items:center;width:1.2em;height:1.2em;border-radius:50%;background:var(--avc,#888) var(--avi,none) center/cover no-repeat;color:#fff;font:400 .78em/1 V2Anton;margin-right:.28em;vertical-align:-.18em;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ph]::before{color:transparent}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num{color:var(--v2ink)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc .xn[data-ini]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ini]::before{width:1.35em;height:1.35em;flex:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game .pc.sc.act .nm[data-ini]::before,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act .xn[data-ini]::before{box-shadow:0 0 0 2px #fff}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9710,6 +9726,11 @@ setTheme(TK);syncFmt();layout();renderRules();
 vis(!on0||on0.id==='home'||on0.id==='setup');
 /* profil joueur (couleur, nom, photo) modifié dans l'appli : on redessine les cartes */
 new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(x=>x.id==='prof'||x.id==='roster'))){A=A.map(n=>n);Object.keys(els).forEach(n=>{els[n].remove();delete els[n]});safe(()=>{const sn=(S.names||[]).slice(0,S.n||0).filter(n=>n&&!PH(n));if(sn.length===A.length)A=sn});layout();renderHome()}}).observe(document.body,{childList:true});
+/* tableaux : avatar (initiale ou photo) devant le nom de chaque joueur */
+safe(()=>{const tag=()=>document.querySelectorAll('#scores .pc.sc .nm,#xplayers .xc .xn').forEach(e=>{const nm=(e.textContent||'').trim();if(!nm)return;const first=nm.split(' & ')[0];
+  if(e.dataset.avn===nm)return;e.dataset.avn=nm;e.dataset.ini=first.charAt(0);const card=e.closest('.pc,.xc'),cc=card?getComputedStyle(card).getPropertyValue('--pc').trim():'',c=cc||safe(()=>pcol(first));e.style.setProperty('--avc',c||'#888');
+  const u=safe(()=>phGet(first));if(u){e.style.setProperty('--avi',`url(${u})`);e.dataset.ph=1}else{e.style.removeProperty('--avi');delete e.dataset.ph}});
+ ['scores','xplayers'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(tag).observe(el,{childList:true,subtree:true,characterData:true})});tag()});
 /* historique : couleur du jeu sur chaque carte */
 safe(()=>{const h=document.getElementById('hist');if(!h)return;const M={'cricket':'cricket','501':'x01','301':'x01','701':'x01','killer':'killer','l’horloge':'clock',"l'horloge":'clock','horloge':'clock','shanghai':'shanghai','halve-it':'halveit'};
  const tag=()=>h.querySelectorAll('.hg').forEach(c=>{const t=((c.querySelector('.hgt b')||{}).textContent||'').trim().toLowerCase();const k=M[t];const col=k&&window.V2GC&&V2GC[k];if(col&&c.style.getPropertyValue('--gc')!==col)c.style.setProperty('--gc',col)});
