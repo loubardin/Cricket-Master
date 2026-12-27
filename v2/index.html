@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-4';   // à changer avec VERSION dans sw.js
+const APPV='v2-5';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9171,10 +9171,13 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 .stg{position:absolute;left:0;right:0;top:0;height:250px;transform-origin:50% 0}
 .fade{position:fixed;left:0;right:0;bottom:0;height:calc(130px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),var(--cream) 45%);z-index:15;pointer-events:none}
 #rules.off-r .fade,#rules.off-l .fade{position:absolute}
+.pc .del{position:absolute;left:5px;top:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 V2In;font-style:normal;color:var(--mut);background:rgba(128,120,100,.12)}
+.pc .bot{left:auto;right:30px;top:9px}
+.pc.back .del{display:none}
 </style>
 <div class="app" id="app">
  <section class="scr" id="home">
-  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a> · <a id="hFriendsV">Amis</a></span><a id="openTheme">Thème ◐</a></div>
+  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a> · <a id="hFriendsV">Amis</a></span><span class="lk"><a id="openTheme">Thème</a> · <a id="hSetV">Réglages</a></span></div>
   <h1 class="brand">Cricket<br>Master</h1>
   <div class="board" id="board"></div>
   <div class="rp" id="resume"><span class="rpbar" id="rsBar"></span><div><small>PARTIE EN COURS</small><strong id="rsTxt"></strong></div><i>▶</i></div>
@@ -9261,6 +9264,7 @@ function renderHome(){const ip=inProgress();$('resume').style.display=ip?'flex':
 $('hStatsV').onclick=()=>safe(()=>document.getElementById('hStats').click());
 $('hHistV').onclick=()=>safe(()=>document.getElementById('hHist').click());
 $('hFriendsV').onclick=()=>safe(()=>window.syOpen());
+$('hSetV').onclick=()=>safe(()=>document.getElementById('skinT').click());
 $('resume').onclick=()=>safe(()=>document.getElementById('hResume').click());
 $('replay').onclick=()=>{fx('open');setG(gi(S.game));renderRules();layout();instant('rules');};
 $('newGame').onclick=()=>{fx('open');renderDeck();go('game',1);};
@@ -9322,7 +9326,8 @@ $('choose').onclick=()=>{fx('open');clearTimeout(AT);if(!teamsAllowed()&&S.teams
 const fan=$('fan'),els={},zones=[];let plusEl=null;
 function cardEl(n,i){const d=document.createElement('div');d.className='pc';d.dataset.n=n;
  const c=colOf(n,i);d.style.setProperty('--pc',c);
- d.innerHTML=`<div class="pt"><b style="background:${c}">${bot(n)?'🤖':disp(n).charAt(0)}</b></div>${bot(n)?'<span class="bot">BOT</span>':''}<b class="num"></b><div class="nm">${disp(n)}</div>`;
+ const u=safe(()=>phGet(n));
+ d.innerHTML=`<div class="pt"><b style="background-color:${c}${u?`;background-image:url(${u});background-size:cover;background-position:center`:''}">${u?'':bot(n)?'🤖':disp(n).charAt(0)}</b></div>${bot(n)?'<span class="bot">BOT</span>':''}<b class="num"></b><div class="nm">${disp(n)}</div><i class="del" aria-label="Retirer">×</i>`;
  d.addEventListener('pointerdown',down);fan.appendChild(d);return d}
 const teamsOn=()=>S.teams&&teamsAllowed();
 function groups(){safe(()=>normT());const t=(S.tsz||[]).filter(x=>x>0),g=[];let k=0;t.forEach(z=>{g.push(A.slice(k,k+z));k+=z});if(k<A.length)g.push(A.slice(k));return g.filter(x=>x.length)}
@@ -9357,11 +9362,11 @@ function layout(){const sp=spec(),g=geom(sp);LG={sp,g};
  const fmtTop=teamsAllowed()?FM.offsetTop:CT.offsetTop-12,need=172+g.H+8+52;
  if(need>fmtTop){if(teamsAllowed()){FM.style.top=need+'px';FM.style.bottom='auto'}CT.style.top=(need+(teamsAllowed()?84:0))+'px';CT.style.bottom='auto';$('spacer').style.top=(need+(teamsAllowed()?84:0)+62+30)+'px'}else $('spacer').style.top='0';
  NT.innerHTML=!A.length?'Ajoute au moins 2 joueurs.':sp.teams?`Les équipes jouent dans l’ordre des rangées.<br>Glisse une carte vers une autre équipe pour la changer`
-  :`L’ordre des cartes = l’ordre de jeu : <b>${disp(A[0])}</b> commence.<br>Glisse une carte pour changer l’ordre · touche pour retirer`;
+  :`L’ordre des cartes = l’ordre de jeu : <b>${disp(A[0])}</b> commence.<br>Touche une carte : son profil · glisse-la : l’ordre · × : la retirer`;
  renderHome()}
 let drag=null;
 function down(e){const el=e.currentTarget,n=el.dataset.n,q=LG.g.out[n];if(!q)return;
- drag={n,el,x0:e.clientX,y0:e.clientY,bx:q.x,by:q.y,moved:false};el.setPointerCapture(e.pointerId);el.onpointermove=mv;el.onpointerup=el.onpointercancel=up}
+ drag={n,el,x0:e.clientX,y0:e.clientY,bx:q.x,by:q.y,moved:false,del:!!e.target.closest('.del')};el.setPointerCapture(e.pointerId);el.onpointermove=mv;el.onpointerup=el.onpointercancel=up}
 function mv(e){if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;if(!drag.moved&&Math.hypot(dx,dy)<7)return;
  if(!drag.moved){drag.moved=true;drag.el.classList.add('drag');drag.el.style.zIndex=999}
  drag.el.style.transform=`translate(${drag.bx+dx}px,${drag.by+dy}px) rotate(0deg) scale(1.06)`;
@@ -9375,6 +9380,7 @@ function mv(e){if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;i
  let base=0;for(let k=0;k<r;k++)base+=sp.rows[k].filter(x=>x!=='+').length;const t=Math.min(A.length-1,base+j),c=A.indexOf(drag.n);
  if(t!==c){A.splice(c,1);A.splice(t,0,drag.n);commit();layout()}}
 function up(){const d=drag;if(!d)return;d.el.onpointermove=d.el.onpointerup=null;d.el.classList.remove('drag');drag=null;
+ if(!d.moved&&!d.del){fx('open');safe(()=>profOpen(d.n));layout();return}
  if(!d.moved){if(teamsOn()){const G2=groups().map(t=>t.filter(x=>x!==d.n)).filter(t=>t.length);A=G2.flat();S.tsz=G2.map(t=>t.length)}else A=A.filter(x=>x!==d.n);
   if(!bot(d.n))safe(()=>{if(!PH(d.n)&&!ROSTER.some(r=>r.name===d.n)){ROSTER.push({name:d.n,color:colOf(d.n,0)});store.set(K_R,ROSTER)}});
   d.el.style.opacity=0;d.el.style.transform+=' translateY(-30px) scale(.7)';fx('back');commit()}
@@ -9429,6 +9435,8 @@ window.show=function(id){const r=_show.apply(this,arguments);
 const on0=document.querySelector('.screen.on');
 setTheme(TK);syncFmt();layout();renderRules();
 vis(!on0||on0.id==='home'||on0.id==='setup');
+/* profil joueur (couleur, nom, photo) modifié dans l'appli : on redessine les cartes */
+new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(x=>x.id==='prof'||x.id==='roster'))){A=A.map(n=>n);Object.keys(els).forEach(n=>{els[n].remove();delete els[n]});safe(()=>{const sn=(S.names||[]).slice(0,S.n||0).filter(n=>n&&!PH(n));if(sn.length===A.length)A=sn});layout();renderHome()}}).observe(document.body,{childList:true});
 window.addEventListener('resize',()=>{if(cur==='players')layout();place()});
 })();
 
