@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-9';   // à changer avec VERSION dans sw.js
+const APPV='v2-10';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -8111,8 +8111,8 @@ function profOpen(name){SFX.open();let o=$('prof');if(o)o.remove();o=el('div','o
     o.innerHTML=`<div class="pvh" style="--pc:${pColor(n)}"><i class="pvr"></i><div class="ovh"><button class="prb" data-back>‹ Joueurs</button><button class="circ" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pvid"><div class="pvav">${phAva(n,INI)}</div><div class="pvnm"><h2>${esc(DN)}</h2>${window.syTag?syTag(n):''}</div></div>
       <div class="pvact">${isBot(n)?'':'<button data-pc>🎨 Couleur et nom</button>'}${ME?`<button data-photo>📷 ${phGet(n)?'Changer la photo':'Ajouter une photo'}</button>${phGet(n)?'<button data-photo-rm>Retirer la photo</button>':''}`:''}</div></div>
-      <div class="pvb"><div class="pvst"><div><b>${TG}</b><small>Parties</small></div><div><b>${TW}</b><small>Victoires</small></div><div><b>${TG?Math.round(TW*100/TG):0}%</b><small>Réussite</small></div>${rec.slice(0,3).map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${esc(String(k).replace(/ \(.*\)/,''))}</small></div>`).join('')}</div>
-      <h3 class="prs">Par jeu</h3>${RAW.length?RAW.map(([g,c,w])=>`<div class="pvbar"><span>${GNAME[g]||g}</span><i><em style="width:${Math.round(w*100/c)}%;background:${GCV[g]||'var(--v2p)'}"></em></i><b>${Math.round(w*100/c)}%</b><small>${c} p.</small></div>`).join(''):'<p class="hempty">Pas encore de partie.</p>'}
+      <div class="pvb">${TG?'':'<p class="pvemp">Pas encore de partie : ses stats apparaîtront ici.</p>'}<div class="pvst" ${TG?'':'hidden'}><div><b>${TG}</b><small>Parties</small></div><div><b>${TW}</b><small>Victoires</small></div><div><b>${TG?Math.round(TW*100/TG):0}%</b><small>Réussite</small></div>${rec.slice(0,3).map(([k,v])=>`<div><b>${esc(String(v))}</b><small>${esc(String(k).replace(/ \(.*\)/,''))}</small></div>`).join('')}</div>
+      ${RAW.length?'<h3 class="prs">Par jeu</h3>'+RAW.map(([g,c,w])=>`<div class="pvbar"><span>${GNAME[g]||g}</span><i><em style="width:${Math.round(w*100/c)}%;background:${GCV[g]||'var(--v2p)'}"></em></i><b>${Math.round(w*100/c)}%</b><small>${c} p.</small></div>`).join(''):''}
       ${pgHist(n)}
       ${TM.length?`<h3 class="prs">Ses équipes</h3><div class="prl">${TM.map(([k,v])=>`<button data-p="${esc(k)}">${k.split(' & ').map(m=>`<b style="--pc:${pColor(m)}"></b>`).join('')}${nmH(k)}<i>${v.g} p. · ${Math.round(v.w*100/v.g)} %</i></button>`).join('')}</div>`:''}
       ${isBot(n)?'':`<h3 class="prs">Son de victoire</h3><div class="prv">${vsHtml(n)}</div>`}
@@ -9157,6 +9157,12 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .sysec{font:700 10.5px V2Mono!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--v2mut)!important;margin:14px 6px 2px!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvh .prb{border:0!important;box-shadow:none!important;background:transparent!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .prl>button{text-transform:none!important;font:800 16px V2Br!important;color:var(--v2ink)!important;padding:16px!important}
+
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #sync .syrco{order:99;border:0!important;background:transparent!important;color:var(--v2mut)!important;font:700 12px V2In!important;text-decoration:underline;padding:6px 0!important;align-self:center!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #xpick .v2th{background:var(--v2card)!important;color:var(--v2ink)!important}
+@media (prefers-reduced-motion:reduce){html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#sync,#prof,#hist,#ask,#draw,#win) *{transition:none!important;animation:none!important}}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvemp{font:400 14px/1.45 V2In!important;color:var(--v2mut)!important;margin:4px 6px 0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #prof .pvst[hidden]{display:none!important}
 /* ===== v2 : tableaux de jeu, style épuré (mêmes proportions) ===== */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){--accent:var(--v2p);--accimg:none;--m-strong:transparent;--m-strongtx:var(--v2ink);--ink:var(--v2ink);--m-ink:var(--v2ink);--mute:var(--v2mut);--bub-bw:0px;--fbw:0px;--bw:0px;--ol:transparent;--tol:transparent;--m-home:var(--v2bg);--page:var(--v2bg);--m-bg:var(--v2bg);--m-cell:var(--v2card);--hi:var(--v2card);--panel:var(--v2card);--mn-cbw:0px;--mn-cbh:0px;
  background:var(--v2bg)!important;background-image:none!important;color:var(--v2ink)}
@@ -9368,14 +9374,18 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 .pc .del{position:absolute;left:5px;top:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 V2In;font-style:normal;color:var(--mut);background:rgba(128,120,100,.12)}
 .pc .bot{left:auto;right:30px;top:9px}
 .pc.back .del{display:none}
+
+#home .top>a{color:var(--ink)}
+.note{font-size:13px}
+@media (prefers-reduced-motion:reduce){.board .ln{animation:none;stroke-dashoffset:0}.board :is(.gr,.tn,.tc,.ta,.tf,.fi){animation:none;opacity:1}.scr,.gc,.pc,.plus{transition:none!important}.pop,.stamp.on,.cap.pop{animation:none!important}}
 </style>
 <div class="app" id="app">
  <section class="scr" id="home">
-  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a> · <a id="hFriendsV">Amis</a></span><span class="lk"><a id="openTheme">Thème</a> · <a id="hSetV">Réglages</a></span></div>
+  <div class="top"><span class="lk"><a id="hStatsV">Stats</a> · <a id="hHistV">Historique</a> · <a id="hFriendsV">Amis</a></span><a id="hSetV">Réglages</a><a id="openTheme" hidden></a></div>
   <h1 class="brand">Cricket<br>Master</h1>
   <div class="board" id="board"></div>
-  <div class="rp" id="resume"><span class="rpbar" id="rsBar"></span><div><small>PARTIE EN COURS</small><strong id="rsTxt"></strong></div><i>▶</i></div>
-  <div class="rp" id="replay"><span class="rpbar" id="rpBar"></span><div><small>REJOUER</small><strong id="rpTxt"></strong></div><i>↺</i></div>
+  <div class="rp" id="resume" role="button" aria-label="Reprendre la partie en cours"><span class="rpbar" id="rsBar"></span><div><small>PARTIE EN COURS</small><strong id="rsTxt"></strong></div><i aria-hidden="true">▶</i></div>
+  <div class="rp" id="replay" role="button" aria-label="Rejouer avec les mêmes joueurs"><span class="rpbar" id="rpBar"></span><div><small>REJOUER</small><strong id="rpTxt"></strong></div><i aria-hidden="true">↺</i></div>
   <button class="cta dark" id="newGame"><span>Nouvelle partie</span><span>→</span></button>
  </section>
  <section class="scr off-r" id="game"><div class="rings"></div>
@@ -9390,7 +9400,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
   <div class="sheet"></div>
   <div class="fan" id="fan"></div>
   <div class="note" id="note"></div>
-  <div class="fmt" id="fmtBox"><div class="lab">Format</div><div class="seg" id="fmt"><span data-v="0">Chacun pour soi</span><span data-v="1">Équipes de 2</span></div></div>
+  <div class="fmt" id="fmtBox"><div class="seg" id="fmt"><span data-v="0">Chacun pour soi</span><span data-v="1">Équipes de 2</span></div></div>
   <button class="cta dark" id="toRules"><span>Règles</span><span>→</span></button>
   <div class="spacer" id="spacer"></div>
  </section>
@@ -9398,7 +9408,7 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
   <div class="head"><div class="rings"></div><div class="top"><a data-back="players">← Joueurs</a><span>Étape 2 / 2</span></div><h1>Règles</h1></div>
   <div class="sheet"></div>
   <div class="rows" id="rows"></div>
-  <div class="fade"></div><button class="cta main" id="launchBtn"><span>Lancer la partie</span><span>●</span></button>
+  <div class="fade"></div><button class="cta main" id="launchBtn"><span>Lancer la partie</span><span aria-hidden="true">▶</span></button>
  </section>
  <div class="ov" id="ov"></div>
  <div class="bs" id="ts"><div class="grab"></div><h2>Thème</h2><div id="tlist"></div><button class="cta dark" id="tsDone"><span>Terminé</span><span>✓</span></button></div>
@@ -9458,7 +9468,7 @@ function renderBoard(){/* dessin technique d'une cible réglementaire (cotes en 
  const lead=(r,a,x2,y2,t,anchor)=>{const[x,yy]=P(r,a);return L(`M${x} ${yy}L${x2} ${y2}H${x2+(anchor==='start'?34:-34)}`,'',.6)+`<circle class="fi" cx="${x}" cy="${yy}" r="2" fill="${ink}"/><text class="ta" x="${x2+(anchor==='start'?2:-2)}" y="${y2-5}" text-anchor="${anchor}">${t}</text>`};
  s+=lead(R(166),Math.PI*.3,120,-150,'DOUBLE · 8','start');
  s+=lead(R(103),-Math.PI*.36,-112,-150,'TRIPLE · 8','end');
- s+=lead(R(11),Math.PI*.75,124,128,'BULLE · Ø 31,8','start');
+ s+=lead(R(11),Math.PI*.75,96,132,'BULLE Ø 31,8','start');
  $('board').innerHTML=`<svg viewBox="-186 -178 372 392"><defs><pattern id="grd" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--line)" stroke-width=".5"/></pattern></defs>
   <rect x="-200" y="-190" width="400" height="400" fill="url(#grd)" class="gr"/>${s}
   <text class="tf" x="-182" y="-166">FIG. 01 — CIBLE RÉGLEMENTAIRE</text><text class="tf" x="182" y="206" text-anchor="end">CENTRE À 1,73 m · TIR À 2,37 m · COTES EN mm</text></svg>`;}
@@ -9475,7 +9485,7 @@ function renderHome(){const ip=inProgress();$('resume').style.display=ip?'flex':
 $('hStatsV').onclick=()=>safe(()=>document.getElementById('hStats').click());
 $('hHistV').onclick=()=>safe(()=>document.getElementById('hHist').click());
 $('hFriendsV').onclick=()=>safe(()=>window.syOpen());
-$('hSetV').onclick=()=>safe(()=>document.getElementById('skinT').click());
+$('hSetV').onclick=()=>{safe(()=>document.getElementById('skinT').click());setTimeout(()=>safe(()=>{const p=document.getElementById('xpick');if(!p||p.querySelector('.v2th'))return;const b=document.createElement('button');b.className='skstu v2th';b.textContent='◐ Thème de l’appli';b.onclick=e=>{e.stopPropagation();p.remove();fx('ui');openSheet('ts')};const n=p.querySelector('.skn');n?n.after(b):p.prepend(b)}),60)};
 $('resume').onclick=()=>safe(()=>document.getElementById('hResume').click());
 $('replay').onclick=()=>{fx('open');setG(gi(S.game));renderRules();layout();instant('rules');};
 $('newGame').onclick=()=>{fx('open');renderDeck();go('game',1);};
@@ -9522,7 +9532,7 @@ function runAnim(i){clearTimeout(AT);AI=i;const pn=GC[i].querySelector('.pn'),st
  const tick=()=>{if(AI!==i||cur!=='game'&&k>0)return;if(k===0)fill(pn,i);st[k][0](pn);const t=st[k][1];k=(k+1)%st.length;AT=setTimeout(tick,t)};tick()}
 function place(dx=0){GC.forEach((c,i)=>{const o=i-VG+dx/260,a=Math.abs(o);
  c.style.transform=`translateX(${o*228}px) translateY(${a*26}px) rotate(${o*7}deg) scale(${1-Math.min(a,2)*.1})`;c.style.zIndex=10-Math.round(a*2);c.style.opacity=a>2.2?0:1;c.classList.toggle('on',a<.5)})}
-function deckLabels(){$('gCount').textContent=`0${VG+1} / 06`;$('chooseTxt').textContent=`Jouer ${VG===3?'à l’horloge':'au '+GM[VG].n}`;R.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===VG))}
+function deckLabels(){$('chooseTxt').textContent=`Jouer ${VG===3?'à l’horloge':'au '+GM[VG].n}`;R.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===VG))}
 function renderDeck(){GC.forEach((c,i)=>{const pn=c.querySelector('.pn');pn.style.background=gc(i);pn.style.setProperty('--gc',gc(i));staticAnim(i)});setG(VG);deckLabels();place();runAnim(VG)}
 const step=d=>{const n=Math.max(0,Math.min(5,VG+d));if(n===VG){place();return}staticAnim(AI);setG(n);deckLabels();place();runAnim(VG);fx('ui')};
 let sw=null;
@@ -9572,8 +9582,8 @@ function layout(){const sp=spec(),g=geom(sp);LG={sp,g};
  NT.style.top=(172+g.H+8)+'px';
  const fmtTop=teamsAllowed()?FM.offsetTop:CT.offsetTop-12,need=172+g.H+8+52;
  if(need>fmtTop){if(teamsAllowed()){FM.style.top=need+'px';FM.style.bottom='auto'}CT.style.top=(need+(teamsAllowed()?84:0))+'px';CT.style.bottom='auto';$('spacer').style.top=(need+(teamsAllowed()?84:0)+62+30)+'px'}else $('spacer').style.top='0';
- NT.innerHTML=!A.length?'Ajoute au moins 2 joueurs.':sp.teams?`Les équipes jouent dans l’ordre des rangées.<br>Glisse une carte vers une autre équipe pour la changer`
-  :`L’ordre des cartes = l’ordre de jeu : <b>${disp(A[0])}</b> commence.<br>Touche une carte : son profil · glisse-la : l’ordre · × : la retirer`;
+ NT.innerHTML=!A.length?'Ajoute au moins 2 joueurs.':sp.teams?`Les équipes jouent dans l’ordre des rangées · glisse une carte pour changer d’équipe`
+  :`<b>${disp(A[0])}</b> commence · glisse une carte pour changer l’ordre`;
  renderHome()}
 let drag=null;
 function down(e){const el=e.currentTarget,n=el.dataset.n,q=LG.g.out[n];if(!q)return;
