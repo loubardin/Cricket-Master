@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-5';   // à changer avec VERSION dans sw.js
+const APPV='v2-6';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9051,9 +9051,17 @@ h1{position:absolute;left:22px;top:max(84px,calc(env(safe-area-inset-top) + 46px
 /* accueil */
 .brand{font-size:62px;line-height:.92}
 .board{position:absolute;left:0;right:0;top:max(236px,calc(env(safe-area-inset-top) + 196px));bottom:200px;display:flex;align-items:center;justify-content:center}
-.board svg{height:100%;max-height:300px;width:auto;overflow:visible}
-.board .dt{opacity:0;animation:dt .5s cubic-bezier(.3,.1,.4,1) forwards}
-@keyframes dt{0%{opacity:1;transform:translate(160px,260px) scale(1.7)}100%{opacity:1;transform:none}}
+.board svg{height:100%;max-height:360px;width:auto;overflow:visible}
+.board .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:ln .9s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes ln{to{stroke-dashoffset:0}}
+.board .gr{opacity:0;animation:fd 1.2s ease forwards;-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 72%);mask-image:radial-gradient(circle,#000 45%,transparent 72%)}
+.board text{font-family:V2Mono,monospace;font-weight:700;fill:var(--ink)}
+.board .tn{font:800 14px V2Br;text-anchor:middle;opacity:0;animation:fd .5s ease forwards}
+.board .tc{font-size:12px;letter-spacing:.08em;text-anchor:middle;opacity:0;animation:fd .5s 1.4s ease forwards}
+.board .ta{font-size:11px;letter-spacing:.08em;opacity:0;animation:fd .5s 1.6s ease forwards}
+.board .tf{font-size:9.5px;letter-spacing:.12em;fill:var(--mut);opacity:0;animation:fd .6s 1.8s ease forwards}
+.board .fi{opacity:0;animation:fd .4s 1.5s ease forwards}
+@keyframes fd{to{opacity:1}}
 .rp{position:absolute;left:22px;right:22px;bottom:calc(108px + env(safe-area-inset-bottom));height:66px;border-radius:20px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 10px 0 0;overflow:hidden;cursor:pointer;box-shadow:0 6px 18px rgba(60,45,20,.08)}
 .rpbar{width:8px;align-self:stretch;flex:none}
 .rp div{flex:1;min-width:0}.rp small{display:block;font:700 10px V2Mono,monospace;letter-spacing:.14em;color:var(--mut)}
@@ -9245,12 +9253,28 @@ $('openTheme').onclick=()=>{fx('ui');openSheet('ts')};$('tsDone').onclick=closeS
 /* ---------- accueil ---------- */
 const ORDB=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function arc(r1,r2,a1,a2){const p=(r,a)=>[150+r*Math.sin(a),150-r*Math.cos(a)];const[x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);return`M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`}
-const dartSvg=(x,y,rot,c,d)=>`<g class="dt" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L16 -3 L16 3Z" fill="#ddd"/><rect x="16" y="-5" width="36" height="10" rx="4" fill="#1b1b1b"/><rect x="24" y="-5" width="3" height="10" fill="#666"/><rect x="31" y="-5" width="3" height="10" fill="#666"/><rect x="52" y="-2" width="30" height="4" fill="#333"/><path d="M80 0 L104 -16 L114 -16 L96 0 L114 16 L104 16Z" fill="${c}"/></g></g>`;
-function renderBoard(){const cA=gc(0),cB=gc(1),lt=TH[TK].bg==='#121212'?'#e9e4d8':'#f6f1e6',dk='#1a1a1a';let s='';
- ORDB.forEach((n,k)=>{const a1=(k-.5)*Math.PI/10,a2=(k+.5)*Math.PI/10,ev=k%2===0;
-  s+=`<path d="${arc(96,104,a1,a2)}" fill="${ev?cA:cB}"/><path d="${arc(64,96,a1,a2)}" fill="${ev?dk:lt}"/><path d="${arc(56,64,a1,a2)}" fill="${ev?cA:cB}"/><path d="${arc(16,56,a1,a2)}" fill="${ev?dk:lt}"/>`;
-  const am=k*Math.PI/10;s+=`<text x="${150+122*Math.sin(am)}" y="${150-122*Math.cos(am)+6}" text-anchor="middle" font-family="V2Br" font-weight="800" font-size="17" fill="var(--ink)">${n}</text>`;});
- $('board').innerHTML=`<svg viewBox="0 0 300 300"><g class="bd"><circle cx="150" cy="150" r="140" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="150" cy="150" r="106" fill="${dk}"/>${s}<circle cx="150" cy="150" r="16" fill="${cB}"/><circle cx="150" cy="150" r="7" fill="${cA}"/></g>${dartSvg(162,138,-40,gc(2),.3)}${dartSvg(118,104,-55,gc(3),.75)}${dartSvg(186,186,-28,gc(4),1.2)}</svg>`;}
+const _unusedDart=(x,y,rot,c,d)=>`<g class="dt" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L16 -3 L16 3Z" fill="#ddd"/><rect x="16" y="-5" width="36" height="10" rx="4" fill="#1b1b1b"/><rect x="24" y="-5" width="3" height="10" fill="#666"/><rect x="31" y="-5" width="3" height="10" fill="#666"/><rect x="52" y="-2" width="30" height="4" fill="#333"/><path d="M80 0 L104 -16 L114 -16 L96 0 L114 16 L104 16Z" fill="${c}"/></g></g>`;
+function renderBoard(){/* dessin technique d'une cible réglementaire (cotes en mm), tracé animé */
+ const k=.62,R=mm=>+(mm*k).toFixed(2),ink='var(--ink)',ac=gc(0),P=(r,a)=>[+(r*Math.sin(a)).toFixed(2),+(-r*Math.cos(a)).toFixed(2)];
+ let d=0;const L=(x,extra='',w=.9,c=ink)=>`<path class="ln" pathLength="1" style="animation-delay:${(d+=.035).toFixed(2)}s" d="${x}" fill="none" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+ const C=(r,w=.9,c=ink)=>L(`M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0`,'',w,c);
+ let s='';
+ s+=C(R(225.5),1.3);s+=C(R(170),1.1,ac);s+=C(R(162),.8,ac);s+=C(R(107),1.1,ac);s+=C(R(99),.8,ac);s+=C(R(15.9),.9);
+ ORDB.forEach((n,i)=>{const a=(i-.5)*Math.PI/10,[x1,y1]=P(R(15.9),a),[x2,y2]=P(R(170),a);s+=L(`M${x1} ${y1}L${x2} ${y2}`,'',.6);
+  const[tx,ty]=P(R(196),i*Math.PI/10);s+=`<text class="tn" style="animation-delay:${(1+i*.03).toFixed(2)}s" x="${tx}" y="${(ty+4).toFixed(2)}">${n}</text>`});
+ s+=`<circle class="fi" cx="0" cy="0" r="${R(6.35)}" fill="${ac}"/>`;
+ /* cotes */
+ const y=R(225.5)+22,xr=R(225.5);
+ s+=L(`M${-xr} 8V${y+6}M${xr} 8V${y+6}`,'stroke-dasharray="2 3"',.5);
+ s+=L(`M${-xr+2} ${y}H${xr-2}`,'',.7)+`<path class="fi" d="M${-xr} ${y}l7 -3v6zM${xr} ${y}l-7 -3v6z" fill="${ink}"/>`;
+ s+=`<text class="tc" x="0" y="${y-5}">Ø 451</text>`;
+ const lead=(r,a,x2,y2,t,anchor)=>{const[x,yy]=P(r,a);return L(`M${x} ${yy}L${x2} ${y2}H${x2+(anchor==='start'?34:-34)}`,'',.6)+`<circle class="fi" cx="${x}" cy="${yy}" r="2" fill="${ink}"/><text class="ta" x="${x2+(anchor==='start'?2:-2)}" y="${y2-5}" text-anchor="${anchor}">${t}</text>`};
+ s+=lead(R(166),Math.PI*.3,120,-150,'DOUBLE · 8','start');
+ s+=lead(R(103),-Math.PI*.36,-112,-150,'TRIPLE · 8','end');
+ s+=lead(R(11),Math.PI*.75,124,128,'BULLE · Ø 31,8','start');
+ $('board').innerHTML=`<svg viewBox="-186 -178 372 392"><defs><pattern id="grd" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="var(--line)" stroke-width=".5"/></pattern></defs>
+  <rect x="-200" y="-190" width="400" height="400" fill="url(#grd)" class="gr"/>${s}
+  <text class="tf" x="-182" y="-166">FIG. 01 — CIBLE RÉGLEMENTAIRE</text><text class="tf" x="182" y="206" text-anchor="end">CENTRE À 1,73 m · TIR À 2,37 m · COTES EN mm</text></svg>`;}
 function inProgress(){return safe(()=>{const k=S.last==='killer'&&KG&&!KG.aband&&KG.winner===null&&KG.players.some(p=>p.darts>0);
  const x=S.last==='x01'&&XG&&!XG.aband&&XG.winner===null&&XG.players.some(p=>p.darts>0);
  const c=S.last!=='killer'&&S.last!=='x01'&&G&&!G.aband&&G.winner===null&&G.players.some(p=>p.darts>0);return !!(k||x||c)})||false}
