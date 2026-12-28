@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-23';   // à changer avec VERSION dans sw.js
+const APPV='v2-24';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9856,7 +9856,7 @@ const decl={bg:c=>`background:${c}!important;background-image:none!important`,bd
 const sdecl={bg:c=>`fill:${c}!important`,bd:c=>`stroke:${c}!important`,bw:w=>`stroke-width:${w}px!important`,br:r=>`rx:${r}px!important;ry:${r}px!important`,op:o=>`opacity:${o}!important`};
 const tsh=(w,c)=>{if(!w)return 'text-shadow:none!important';const a=[];for(let k=0;k<16;k++){const t=k/16*Math.PI*2;a.push(`${(Math.cos(t)*w).toFixed(2)}px ${(Math.sin(t)*w).toFixed(2)}px 0 ${c}`)}return 'text-shadow:'+a.join(',')+'!important'};
 function rules(T,P,pre,isEl,key){const out=[];const base=isEl?T.pick:T.pick;
-  const mk=(part,css)=>{if(!css)return;const sels=sp(base).map(b=>{let s=':is('+b+')'+(isEl?`[data-rt~="${key}"]`:'')+BOOST;let p=part||'';const pe=p.match(/::?(after|before)$/);let pseudo='';if(pe){pseudo='::'+pe[1];p=p.slice(0,-pe[0].length)}return pre+s+p+pseudo});out.push(sels.join(',')+'{'+css+'}')};
+  const mk=(part,css)=>{if(!css)return;INL.push({T,isEl,key,part:part||'',css});const sels=sp(base).map(b=>{let s=':is('+b+')'+(isEl?`[data-rt~="${key}"]`:'')+BOOST;let p=part||'';const pe=p.match(/::?(after|before)$/);let pseudo='';if(pe){pseudo='::'+pe[1];p=p.slice(0,-pe[0].length)}return pre+s+p+pseudo});out.push(sels.join(',')+'{'+css+'}')};
   const ap=T.ap||'';const M=T.m||{};
   Object.entries(P).forEach(([k,v])=>{if(v==null||v==='')return;if(T.only&&!T.only.includes(k)&&!['z','x','y','op'].includes(k))return;
     if(M[k]){mk(M[k][0],M[k][1](v,P));return}
@@ -9874,9 +9874,20 @@ function rules(T,P,pre,isEl,key){const out=[];const base=isEl?T.pick:T.pick;
     if(k==='tsw'||k==='tsc'){if(k==='tsc'&&P.tsw!=null)return;const w=P.tsw!=null?P.tsw:1.5,c=P.tsc||'#141414';
       tparts.forEach(p=>mk(p,T.svg?(w?`stroke:${c}!important;stroke-width:${w*2}px!important;paint-order:stroke fill!important;stroke-linejoin:round!important`:'stroke:none!important'):tsh(w,c)));return}
   });return out}
-let stD=null,stS=null,hl=null;
+let stD=null,stS=null,hl=null,INL=[];
+/* application directe sur les éléments (style en ligne !important) : marche même si le navigateur ignore une règle */
+const NOINL=/^(margin|left|top|position|translate)/;let STY=new Map();
+function inline(){const nx=new Map();
+  INL.forEach(({T,isEl,key,part,css})=>{if(part.includes('::'))return;const root=T.shadow?host():document;if(!root)return;let base=[];
+    try{base=[...root.querySelectorAll(isEl?`[data-rt~="${key}"]`:T.pick)];if(isEl)base=base.filter(e=>{try{return e.matches(T.pick)}catch(x){return true}})}catch(x){return}
+    const els=[];base.forEach(e=>{if(!part)els.push(e);else{try{const q=part[0]==='>'?':scope'+part:part.trim();e.querySelectorAll(q).forEach(c=>els.push(c))}catch(x){}}});
+    const decls=css.split(';').map(d=>d.trim()).filter(Boolean).map(d=>{const i=d.indexOf(':');return[d.slice(0,i).trim(),d.slice(i+1).replace(/!important\s*$/,'').trim()]}).filter(([k])=>k&&!NOINL.test(k)).map(([k,v])=>[k==='background'?'background-color':k==='outline'?'outline':k,v]);
+    els.forEach(e=>{if(!e.style)return;let m=nx.get(e);if(!m){m=new Map();nx.set(e,m)}decls.forEach(([k,v])=>m.set(k,v))})});
+  STY.forEach((m,e)=>{m.forEach((v,k)=>{const n=nx.get(e);if(n&&n.has(k))return;const o=e._rtO&&e._rtO[k];if(o&&o[0])e.style.setProperty(k,o[0],o[1]);else e.style.removeProperty(k);if(e._rtO)delete e._rtO[k]})});
+  nx.forEach((m,e)=>{e._rtO=e._rtO||{};m.forEach((v,k)=>{if(!(k in e._rtO))e._rtO[k]=[e.style.getPropertyValue(k),e.style.getPropertyPriority(k)];if(e.style.getPropertyValue(k)!==v||e.style.getPropertyPriority(k)!=='important')e.style.setProperty(k,v,'important')})});
+  STY=nx}
 let lastErr='';function apply(){try{apply0()}catch(e){lastErr=String(e&&e.message||e);console.error('retouche',e);try{mkToast('','Retouche : '+lastErr.slice(0,80),3000)}catch(x){}}}
-function apply0(){const R=D(),ctx=gameCtx();let dcss='',scss='';
+function apply0(){const R=D(),ctx=gameCtx();INL=[];let dcss='',scss='';
   document.documentElement.setAttribute('data-rtg',ctx);
   const emit=(T,P,isEl,key)=>{if(!T)return;if(!T.svg&&!T.shadow&&posMode[T.id]==null&&(P.x!=null||P.y!=null)){try{const e=document.querySelector(T.pick+(T.ap?' '+T.ap.replace(/^>/,'> '):''))||document.querySelector(T.pick);const p=e&&getComputedStyle(e).position;posMode[T.id]=p==='absolute'||p==='fixed'?'abs':p==='relative'||p==='sticky'?'rel':'st'}catch(x){posMode[T.id]='st'}}
     const r=rules(T,P,T.shadow?'':'html ',isEl,key).join('\n')+'\n';if(T.shadow)scss+=r;else dcss+=r};
@@ -9888,7 +9899,7 @@ function apply0(){const R=D(),ctx=gameCtx();let dcss='',scss='';
   (ctx==='app'?[ea]:[ea,ec]).forEach(o=>Object.keys(o).forEach(k=>{const id=k.slice(0,k.lastIndexOf('@'));emit(typ(id),o[k],true,k)}));
   if(!stD){stD=document.createElement('style');stD.id='rtSt'}document.body.appendChild(stD);stD.textContent=dcss+(hl&&!hl.shadow?hl.css:'');
   const h=host();if(h){if(!stS){stS=document.createElement('style');stS.id='rtSt'}h.appendChild(stS);stS.textContent=scss+(hl&&hl.shadow?hl.css:'')}
-  tag()}
+  tag();inline()}
 function genFromId(id){const shadow=id.startsWith('g:s:');const sel=id.slice(4);const T={id,n:'Bloc',pick:sel,shadow,gen:1};try{const e=(shadow?host():document).querySelector(sel);if(e){T.svg=e instanceof SVGElement;T.txt=/^(span|b|i|em|strong|small|a|text|tspan|label)$/i.test(e.tagName)}}catch(x){}RG[id]=T;return T}
 /* élément précis : on marque les éléments (data-rt) à chaque rendu */
 function tag(){const R=D(),ctx=gameCtx(),keys=Object.keys(R.e[ctx]||{}).concat(ctx==='app'?[]:Object.keys(R.e.app||{}));
@@ -9896,8 +9907,9 @@ function tag(){const R=D(),ctx=gameCtx(),keys=Object.keys(R.e[ctx]||{}).concat(c
     const root=T.shadow?host():document;if(!root)return;let els=[];try{els=[...root.querySelectorAll(T.ix||T.pick)]}catch(x){}const e=els[n];if(e)want.set(e,(want.get(e)||[]).concat(k))});
   [document,host()].forEach(r=>r&&r.querySelectorAll('[data-rt]').forEach(e=>{if(!want.has(e))e.removeAttribute('data-rt')}));
   want.forEach((ks,e)=>{const v=ks.join(' ');if(e.getAttribute('data-rt')!==v)e.setAttribute('data-rt',v)})}
-let q=0;const sch=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const c=gameCtx();if(document.documentElement.getAttribute('data-rtg')!==c)apply();else tag()})};
+let q=0;const sch=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const c=gameCtx();if(document.documentElement.getAttribute('data-rtg')!==c)apply();else{tag();try{inline()}catch(e){}}})};
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+setTimeout(()=>{const h=host();if(h)new MutationObserver(sch).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},0);
 /* ---------- inspecteur ---------- */
 const PROPS={bloc:[['bg','Fond','c'],['bd','Contour','cw'],['br','Arrondi','r',0,80,1,'px'],['z','Taille','r',.4,2.5,.01,'×'],['xy','Position','xy'],['op','Opacité','r',0,1,.05,'']],
   texte:[['tc','Couleur','c'],['tf','Police','f'],['tw','Graisse','r',100,900,100,''],['ts','Contour du texte','tw'],['ls','Espacement','r',-.1,.5,.01,'em'],['tu','Majuscules','b']]};
