@@ -1,0 +1,66 @@
+/* ===== v2-29 : tableaux de jeu lus depuis la fiche de style (v2/DESIGN.md) =====
+   Règle : ce fichier ne change que la peinture (couleurs, polices, contours). Jamais une taille ni une place. */
+html.v2ui{
+  --ds-page:#f3ede2;--ds-ink:#151515;--ds-card:#fbf8f2;--ds-muted:#8a8274;--ds-line:#d3c8b3;
+  --ds-track:#e1dcd2;--ds-track-closed:#ebe5da;--ds-closed:#cfc9bc;--ds-bar:#141414;--ds-on-dark:#ffffff;
+  --ds-f-display:V2Br;--ds-f-numeral:V2Anton;--ds-f-text:V2In;--ds-f-label:V2Mono;
+  --ds-ring:3.5px;--ds-r-pill:999px;--ds-r-card:20px;
+  --ds-thin:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)}
+
+/* --- typographie --- */
+html.v2ui :is(#game,#x01,#killer) *{font-family:var(--ds-f-display),-apple-system,system-ui,sans-serif!important;-webkit-text-stroke:0!important;font-synthesis:none}
+html.v2ui :is(#game #grid button.num,#game #grid button.num *,#game #grid .row>.lbl,#x01 .xs,#x01 .xk .lbl,#x01 .xr){font-family:var(--ds-f-numeral)!important;font-weight:400!important;letter-spacing:0!important}
+html.v2ui #game #grid :is(button.num,.row>.lbl).v2word.v2word,html.v2ui #game #grid button.num.v2word.v2word *{font-family:var(--ds-f-display)!important;font-weight:800!important}
+html.v2ui #killer #pkl text{font-family:var(--ds-f-display)!important;font-weight:800!important}
+html.v2ui #killer #pkl :is(text.pkno,text.fN){font-family:var(--ds-f-numeral)!important;font-weight:400!important}
+html.v2ui :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3),html.v2ui :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3) *{font-family:var(--ds-f-display)!important;font-weight:800!important;letter-spacing:-.01em}
+html.v2ui #game #scores :is(.mpr,.pill,.pill *){font-family:var(--ds-f-text)!important;font-weight:700!important;letter-spacing:0!important}
+html.v2ui #game #scores :is(.pts,.pts *){font-family:var(--ds-f-display)!important;font-weight:800!important;letter-spacing:-.03em!important}
+html.v2ui :is(#game,#x01,#killer) #fbar3 small{font-family:var(--ds-f-label)!important;font-weight:400!important;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted)!important}
+
+/* --- avatars devant les noms --- */
+html.v2ui :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ini]::before{content:attr(data-ini);display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--avc,#888) var(--avi,none) center/cover no-repeat;color:#fff;font:400 .78em/1 V2Anton;margin-right:.28em;vertical-align:-.2em;flex:none;box-shadow:0 0 0 2px #fff}
+html.v2ui :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ph]::before{color:transparent}
+html.v2ui #x01 .xc .xn[data-ini]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
+
+/* --- page --- */
+html.v2ui :is(#game,#x01,#killer){background-color:var(--ds-page)!important}
+
+/* --- rangées (pilules, pas de contour) --- */
+html.v2ui #game #grid>.row>.rtrack{background:var(--ds-track)!important}
+html.v2ui #game #grid>.row>.rtrackb{border-color:transparent!important}
+html.v2ui #game #grid>.row:has(.num.dead)>.rtrack{background:var(--ds-track-closed)!important}
+
+/* --- cases numéro : couleur du joueur (posée par l'appli) + anneau ; fermées en gris --- */
+html.v2ui #game #grid button.num.dead{background:var(--ds-closed)!important;box-shadow:0 0 0 var(--ds-ring) var(--ds-closed)!important}
+html.v2ui #game #grid button.num.dead .lbl{color:var(--ds-ink)!important;text-shadow:none!important}
+
+/* --- cartes joueur --- */
+html.v2ui #game #scores .pill{box-shadow:none!important}
+html.v2ui #game :is(#scores .pc.sc,#scores)::after{border-color:transparent!important}
+html.v2ui #x01 .xc.act{box-shadow:none!important}
+
+/* --- barre Double · Spew · Triple --- */
+html.v2ui :is(#game,#x01,#killer) footer{background:var(--ds-bar)!important;border-radius:var(--ds-r-pill)!important}
+html.v2ui :is(#game,#x01,#killer) footer::after{border-color:transparent!important}
+html.v2ui :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:var(--ds-on-dark)!important;text-shadow:none!important}
+html.v2ui body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer #bS::after,html.v2ui body.m2 :is(#game,#x01,#killer) footer #b2::after,html.v2ui body.m3 :is(#game,#x01,#killer) footer #b3::after{color:#fff!important;text-shadow:var(--ds-thin)!important}
+html.v2ui body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after,html.v2ui body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:var(--ds-ink)!important;text-shadow:none!important}
+
+/* --- pavé du 501 --- */
+html.v2ui #x01 #xkeys .xk{background:var(--ds-track)!important;box-shadow:none!important}
+
+/* --- Killer / L'horloge (SVG) --- */
+html.v2ui #killer g.kc2 rect.ol{stroke:transparent!important}
+html.v2ui #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--ds-track) 60%,#fff)!important;mix-blend-mode:multiply}
+html.v2ui #killer :is(rect.pkp,rect.pkk){stroke:transparent!important}
+html.v2ui #killer g.kc2:not(.act) rect.pkp{fill:color-mix(in srgb,var(--ds-ink) 16%,#fff)!important}
+html.v2ui #killer text.pkno:is(.wo,.pksn){opacity:0!important}
+
+/* --- lisibilité : texte blanc sur couleur foncée (liseré fin), encre sur couleur claire (classe v2lt) --- */
+html.v2ui #game :is(#grid .lbl,#scores .pts){text-shadow:none!important}
+html.v2ui #game :is(#grid button.num:not(.dead) .lbl,#scores .act .pts){text-shadow:var(--ds-thin)!important}
+html.v2ui #x01 .xr{text-shadow:none!important}
+html.v2ui #x01 .xc.act .xr{text-shadow:var(--ds-thin)!important}
+html.v2ui #game #scores .pc.sc.act.v2lt :is(.nm,.pts,.mpr,.pts *),html.v2ui #game #grid button.num.v2lt .lbl,html.v2ui #x01 .xc.act.v2lt :is(.xn,.xr,.xs,.xco){color:var(--ds-ink)!important;text-shadow:none!important}
+html.v2ui #killer g.kc2.act.v2lt :is(text.pknm,text.pcnm,text.pkno.pkw){fill:var(--ds-ink)!important}

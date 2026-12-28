@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-28';   // à changer avec VERSION dans sw.js
+const APPV='v2-29';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9182,66 +9182,72 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt :is(td,th).on{background:color-mix(in srgb,var(--v2p) 12%,transparent)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt tr{border:0!important;box-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #hist .stt tbody tr+tr td{box-shadow:inset 0 1px 0 var(--v2line)!important}
-/* ===== v2 : tableaux de jeu = contrastes d'origine + typos v2 + avatars ===== */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) *{font-family:V2Br,-apple-system,system-ui,sans-serif!important;-webkit-text-stroke:0!important;font-synthesis:none}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game #grid button.num,#game #grid button.num *,#game #grid .row>.lbl,#x01 .xs,#x01 .xk .lbl,#x01 .xr){font-family:V2Anton!important;font-weight:400!important;letter-spacing:0!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl text{font-family:V2Br!important;font-weight:800!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl :is(text.pkno,text.fN){font-family:V2Anton!important;font-weight:400!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid :is(button.num,.row>.lbl).v2word.v2word,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2word.v2word *{font-family:V2Br!important;font-weight:800!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3) *{font-family:V2Br!important;font-weight:800!important;letter-spacing:-.01em}
-/* avatars devant les noms */
+/* ===== v2-29 : tableaux de jeu lus depuis la fiche de style (v2/DESIGN.md) =====
+   Règle : ce fichier ne change que la peinture (couleurs, polices, contours). Jamais une taille ni une place. */
+html.v2ui{
+  --ds-page:#f3ede2;--ds-ink:#151515;--ds-card:#fbf8f2;--ds-muted:#8a8274;--ds-line:#d3c8b3;
+  --ds-track:#e1dcd2;--ds-track-closed:#ebe5da;--ds-closed:#cfc9bc;--ds-bar:#141414;--ds-on-dark:#ffffff;
+  --ds-f-display:V2Br;--ds-f-numeral:V2Anton;--ds-f-text:V2In;--ds-f-label:V2Mono;
+  --ds-ring:3.5px;--ds-r-pill:999px;--ds-r-card:20px;
+  --ds-thin:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)}
+
+/* --- typographie --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) *{font-family:var(--ds-f-display),-apple-system,system-ui,sans-serif!important;-webkit-text-stroke:0!important;font-synthesis:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game #grid button.num,#game #grid button.num *,#game #grid .row>.lbl,#x01 .xs,#x01 .xk .lbl,#x01 .xr){font-family:var(--ds-f-numeral)!important;font-weight:400!important;letter-spacing:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid :is(button.num,.row>.lbl).v2word.v2word,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2word.v2word *{font-family:var(--ds-f-display)!important;font-weight:800!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl text{font-family:var(--ds-f-display)!important;font-weight:800!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer #pkl :is(text.pkno,text.fN){font-family:var(--ds-f-numeral)!important;font-weight:400!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#bS,#b3) *{font-family:var(--ds-f-display)!important;font-weight:800!important;letter-spacing:-.01em}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.mpr,.pill,.pill *){font-family:var(--ds-f-text)!important;font-weight:700!important;letter-spacing:0!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.pts,.pts *){font-family:var(--ds-f-display)!important;font-weight:800!important;letter-spacing:-.03em!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) #fbar3 small{font-family:var(--ds-f-label)!important;font-weight:400!important;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted)!important}
+
+/* --- avatars devant les noms --- */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ini]::before{content:attr(data-ini);display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--avc,#888) var(--avi,none) center/cover no-repeat;color:#fff;font:400 .78em/1 V2Anton;margin-right:.28em;vertical-align:-.2em;flex:none;box-shadow:0 0 0 2px #fff}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game .pc.sc .nm,#x01 .xc .xn)[data-ph]::before{color:transparent}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc .xn[data-ini]{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.mpr,.pill,.pill *){font-family:V2In!important;font-weight:700!important;letter-spacing:0!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores :is(.pts,.pts *){font-family:V2Br!important;font-weight:800!important;letter-spacing:-.03em!important}
-/* ===== v2-15 : DA v2 en peinture seule (aucune taille / position modifiée) ===== */
-/* fond uni */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){background-color:var(--v2bg)!important}
-/* rangées : carte blanche à coins arrondis, sans contour noir */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrack{background:var(--v2row)!important}
+
+/* --- page --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer){background-color:var(--ds-page)!important}
+
+/* --- rangées (pilules, pas de contour) --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrack{background:var(--ds-track)!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row>.rtrackb{border-color:transparent!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row:has(.num.dead)>.rtrack{background:color-mix(in srgb,var(--v2ink,#111) 4%,var(--v2bg,#f3eee3))!important}
-/* numéros : tuile pleine (comme la carte du choix de jeu) */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.dead{background:#cfc9bc!important;box-shadow:0 0 0 3.5px #cfc9bc!important}
-/* cartes joueurs */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid>.row:has(.num.dead)>.rtrack{background:var(--ds-track-closed)!important}
+
+/* --- cases numéro : couleur du joueur (posée par l'appli) + anneau ; fermées en gris --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.dead{background:var(--ds-closed)!important;box-shadow:0 0 0 var(--ds-ring) var(--ds-closed)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.dead .lbl{color:var(--ds-ink)!important;text-shadow:none!important}
+
+/* --- cartes joueur --- */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pill{box-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#scores .pc.sc,#scores)::after{border-color:transparent!important}
-/* barre Double / Spew / Triple : pilule noire comme les boutons v2 */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer{background:var(--v2bar)!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer::after{border-color:transparent!important}
-/* barre du bas : légende en mono */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) #fbar3 small{font-family:V2Mono!important;font-weight:400!important;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
-/* 501 : pavé en tuiles blanches */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 #xkeys .xk{background:var(--v2row)!important;box-shadow:none!important}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act{box-shadow:none!important}
-/* Killer / Horloge : cartes sans contour noir, fond teinté */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2 rect.ol{stroke:transparent!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--v2row) 60%,#fff)!important;mix-blend-mode:multiply}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer :is(rect.pkp,rect.pkk){stroke:transparent!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.pkp{fill:color-mix(in srgb,var(--v2ink,#111) 16%,#fff)!important}
-/* contours de texte « BD » -> liseré fin */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .pts){text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .act .pts){text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer text.pkno:is(.wo,.pksn){opacity:0!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xr{text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act .xr{text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
-/* texte noir sur couleur claire (classe v2lt posée par le script) */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pc.sc.act.v2lt :is(.nm,.pts,.mpr,.pts *),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2lt .lbl,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act.v2lt :is(.xn,.xr,.xs,.xco){color:#141414!important;text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2.act.v2lt :is(text.pknm,text.pcnm,text.pkno.pkw){fill:#141414!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#x01,#killer) footer{border-radius:99px!important}
 
-/* étiquettes de la barre : couleur de la barre, sauf celle sous le curseur */
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:var(--v2barf)!important;text-shadow:none!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer #b3::after{color:#fff!important;text-shadow:1.5px 0 0 rgba(17,17,17,.55),-1.5px 0 0 rgba(17,17,17,.55),0 1.5px 0 rgba(17,17,17,.55),0 -1.5px 0 rgba(17,17,17,.55)!important}
-html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:#141414!important;text-shadow:none!important}
-/* options de couleurs (Réglages > Thème et couleurs) */
-html.v2ui{--v2row:color-mix(in srgb,var(--v2ink,#111) 8%,var(--v2bg,#f3eee3));--v2bar:#141414;--v2barf:#fff}
-html.v2ui.v2r-p{--v2row:color-mix(in srgb,var(--v2cur,#888) 20%,var(--v2bg,#f3eee3))}
-html.v2ui.v2r-t{--v2row:color-mix(in srgb,var(--v2p,#888) 16%,var(--v2bg,#f3eee3))}
-html.v2ui.v2b-t{--v2bar:var(--v2btn,#141414);--v2barf:var(--v2btnf,#fff)}
-html.v2ui.v2b-l{--v2bar:var(--v2row);--v2barf:#141414}
-html.v2ui.v2b-p{--v2bar:color-mix(in srgb,var(--v2cur,#888) 32%,var(--v2bg,#f3eee3));--v2barf:#141414}
+/* --- barre Double · Spew · Triple --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer{background:var(--ds-bar)!important;border-radius:var(--ds-r-pill)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer::after{border-color:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS)::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) :is(#game,#x01,#killer) footer :is(#b2,#b3,#bS) *{color:var(--ds-on-dark)!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer #b3::after{color:#fff!important;text-shadow:var(--ds-thin)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body:not(.m2):not(.m3) :is(#game,#x01,#killer) footer.v2lt #bS::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m2 :is(#game,#x01,#killer) footer.v2lt #b2::after,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body.m3 :is(#game,#x01,#killer) footer.v2lt #b3::after{color:var(--ds-ink)!important;text-shadow:none!important}
+
+/* --- pavé du 501 --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 #xkeys .xk{background:var(--ds-track)!important;box-shadow:none!important}
+
+/* --- Killer / L'horloge (SVG) --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2 rect.ol{stroke:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.ol{fill:color-mix(in srgb,var(--ds-track) 60%,#fff)!important;mix-blend-mode:multiply}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer :is(rect.pkp,rect.pkk){stroke:transparent!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2:not(.act) rect.pkp{fill:color-mix(in srgb,var(--ds-ink) 16%,#fff)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer text.pkno:is(.wo,.pksn){opacity:0!important}
+
+/* --- lisibilité : texte blanc sur couleur foncée (liseré fin), encre sur couleur claire (classe v2lt) --- */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid .lbl,#scores .pts){text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game :is(#grid button.num:not(.dead) .lbl,#scores .act .pts){text-shadow:var(--ds-thin)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xr{text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act .xr{text-shadow:var(--ds-thin)!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #scores .pc.sc.act.v2lt :is(.nm,.pts,.mpr,.pts *),html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #game #grid button.num.v2lt .lbl,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #x01 .xc.act.v2lt :is(.xn,.xr,.xs,.xco){color:var(--ds-ink)!important;text-shadow:none!important}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #killer g.kc2.act.v2lt :is(text.pknm,text.pcnm,text.pkno.pkw){fill:var(--ds-ink)!important}
 /* ===== Retouche : inspecteur ===== */
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) *{-webkit-touch-callout:none}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7f3ea;color:#141414;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);padding:10px 12px calc(10px + env(safe-area-inset-bottom));font:400 14px/1.2 V2In,system-ui,sans-serif;transform:translateY(calc(100% + 20px));transition:transform .3s cubic-bezier(.2,.9,.25,1);-webkit-user-select:none;user-select:none}
@@ -9860,8 +9866,10 @@ const D=()=>{S.rt=S.rt||{t:{},e:{}};S.rt.t=S.rt.t||{};S.rt.e=S.rt.e||{};S.rt.p=S
 let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{store.set(K_S,S)}catch(e){}},250)};
 /* base : les réglages Pop de Loubi deviennent l'apparence de départ (une seule fois) */
 try{if(S.rtBase&&!S.rtBase2){if(S.lays)delete S.lays.kl;S.rtBase2=1;try{store.set(K_S,S);lyApply();lyPlace()}catch(e){}}}catch(e){}
+/* fiche de style : les polices et contours de l'ancienne appli ne doivent plus se battre avec elle */
+try{if(!S.rtDS){delete S.fN;delete S.fT;S.ctr=false;S.rtDS=1;try{store.set(K_S,S);fcApply();fcRefit();lyApply();lyPlace()}catch(e){}}}catch(e){}
 try{if(!S.rtBase){const BASE={"communs":{"brK":0.95,"ftK":1.3,"gFB":1.2,"mB":1.1,"fbw":4.25,"dtsw":0,"dtX":-1,"nsw":1,"spZ":0.8},"jeux":{"ck2":{"el":{},"rowK":1.05,"gL":1.5,"nW":1.05,"nfz":1.35},"kl":{"klH":1.38,"klGY":-17,"klGX":1,"klNY":-28.5,"tmZ":1.55,"nfz":1.5,"klNoY":9.5,"klHY":80,"klHO":2.35,"klHZ":0.85,"tmL":2,"klPY":18.5,"paW":1.3,"paH":1.4,"klKY":8.5}},"fN":"IM Fell English SC","fT":"Fun"};
-  S.lay=Object.assign({v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1},BASE.communs);S.lays=JSON.parse(JSON.stringify(BASE.jeux));delete S.lays.kl;S.rtBase2=1;S.fN=BASE.fN;S.fT=BASE.fT;S.rtBase=1;
+  S.lay=Object.assign({v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1},BASE.communs);S.lays=JSON.parse(JSON.stringify(BASE.jeux));delete S.lays.kl;S.rtBase2=1;S.rtBase=1;S.rtDS=1;delete S.fN;delete S.fT;S.ctr=false;
   /* reprise des couleurs posées avec l'ancien éditeur 🎨 */
   try{const cc=JSON.parse(localStorage.getItem('cm2.cc')||'{}');const R=D();const mp={f:'bg',t:'tc',c:'bd'};const gm={Tous:['cricket','shanghai','halveit','clock','x01','killer']};
     Object.entries(cc).forEach(([k,v])=>{const[id,p]=k.split('.');if(!RG[id]||!mp[p])return;const ctxs=/^(x|xk|xp)/.test(id)?['x01']:/^k/.test(id)?['killer','clock']:/^(ecran|barre|curseur|legende)$/.test(id)?gm.Tous:['cricket','shanghai','halveit'];
