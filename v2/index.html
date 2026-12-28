@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-22';   // à changer avec VERSION dans sw.js
+const APPV='v2-23';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9296,6 +9296,7 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #xpick .rtinfo div{display:flex;gap:6px;margin-top:4px}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #xpick .rtinfo button{flex:1;height:38px;border:0;border-radius:99px;background:#fff;color:#141414;font:700 13px V2In,sans-serif}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body *:not(input):not(textarea):not(select){-webkit-user-select:none;user-select:none}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtver{position:absolute;right:14px;bottom:4px;font:400 9px V2Mono,monospace;color:#b5ab98}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9874,7 +9875,8 @@ function rules(T,P,pre,isEl,key){const out=[];const base=isEl?T.pick:T.pick;
       tparts.forEach(p=>mk(p,T.svg?(w?`stroke:${c}!important;stroke-width:${w*2}px!important;paint-order:stroke fill!important;stroke-linejoin:round!important`:'stroke:none!important'):tsh(w,c)));return}
   });return out}
 let stD=null,stS=null,hl=null;
-function apply(){const R=D(),ctx=gameCtx();let dcss='',scss='';
+let lastErr='';function apply(){try{apply0()}catch(e){lastErr=String(e&&e.message||e);console.error('retouche',e);try{mkToast('','Retouche : '+lastErr.slice(0,80),3000)}catch(x){}}}
+function apply0(){const R=D(),ctx=gameCtx();let dcss='',scss='';
   document.documentElement.setAttribute('data-rtg',ctx);
   const emit=(T,P,isEl,key)=>{if(!T)return;if(!T.svg&&!T.shadow&&posMode[T.id]==null&&(P.x!=null||P.y!=null)){try{const e=document.querySelector(T.pick+(T.ap?' '+T.ap.replace(/^>/,'> '):''))||document.querySelector(T.pick);const p=e&&getComputedStyle(e).position;posMode[T.id]=p==='absolute'||p==='fixed'?'abs':p==='relative'||p==='sticky'?'rel':'st'}catch(x){posMode[T.id]='st'}}
     const r=rules(T,P,T.shadow?'':'html ',isEl,key).join('\n')+'\n';if(T.shadow)scss+=r;else dcss+=r};
@@ -9937,7 +9939,7 @@ function ctl(p){const[k,l,ty,mn,mx,st,u]=p;const v=getP(k);
 function draw(){if(!cur)return;const T=cur,ctx=ctxOf(T),par=parentOf();const list=listFor(T);
   const set=k=>{const b=bag(false);if(!b)return false;return k==='xy'?(b.x!=null||b.y!=null):k==='ts'?(b.tsw!=null||b.tsc!=null):k==='bd'?(b.bd!=null||b.bw!=null):b[k]!=null};
   const ek=keyOf();
-  pan.innerHTML=`<div class="rth">${par?`<button class="rtpar" aria-label="Bloc parent">‹ ${par.T.n.replace(/<[^>]*>/g,'')}</button>`:''}<div class="rtn"><small>${GAMES[ctx]}</small>${T.n}</div><button class="rtpos" aria-label="Haut ou bas">${pan.classList.contains('top')?'↓':'↑'}</button><button class="rtcl" aria-label="Fermer">×</button></div>
+  pan.innerHTML=`<div class="rtver">${APPV}${lastErr?' · '+lastErr.slice(0,60):''}</div><div class="rth">${par?`<button class="rtpar" aria-label="Bloc parent">‹ ${par.T.n.replace(/<[^>]*>/g,'')}</button>`:''}<div class="rtn"><small>${GAMES[ctx]}</small>${T.n}</div><button class="rtpos" aria-label="Haut ou bas">${pan.classList.contains('top')?'↓':'↑'}</button><button class="rtcl" aria-label="Fermer">×</button></div>
   <div class="rtsc"><button data-s="t" class="${scope==='t'?'on':''}">Tous · ${ctx==='app'?'Appli':GAMES[ctx]}</button><button data-s="e" class="${scope==='e'?'on':''}"${ek?'':' disabled'}>Cet élément</button></div>
   <div class="rttb">${T.only?'':`<button data-t="bloc" class="${tab==='bloc'?'on':''}">Bloc</button><button data-t="texte" class="${tab==='texte'?'on':''}">Texte</button><i></i>`}${list.map(p=>`<button data-p="${p[0]}" class="${prop===p[0]?'on':''}${set(p[0])?' set':''}">${p[1]}</button>`).join('')}</div>
   <div class="rtc">${ctl(list.find(p=>p[0]===prop)||list[0])}</div>
