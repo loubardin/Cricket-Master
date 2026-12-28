@@ -74,3 +74,12 @@ Les proportions des tableaux sont fixes (largeur des colonnes, hauteur des rang�
 - ❌ Pas de contour noir épais, pas de texte cerné « BD ».
 - ❌ Pas de seconde couleur d'accent sur un tableau.
 - ❌ Pas de dégradés ni d'ombres portées sur les cases.
+
+## Menus en bulles (depuis v2-32)
+
+- Tous les menus suivent le même principe : **la taille dit l'importance, la couleur dit qui ou quoi, la grosse bulle du bas est l'action principale**.
+- Accueil et choix du jeu : moteur `VM` dans `v2/index.html`. Toutes les autres pages (Joueurs, Ajouter, Règles, Profil, Victoires, Historique, Amis, Réglages) : moteur `VP`, une fonction par page dans `DEF`.
+- Page de dessin : 393 x 852, mise à l'échelle automatiquement. `pack()` range seul un nombre variable de bulles.
+- Passage d'une page à l'autre : `dive()`, la couleur touchée remplit l'écran depuis le doigt.
+- Chaque toucher plante une croix ; dans le vide, elle tombe avec le son de spew.
+- Couleurs : toujours prises dans la palette (`gc(0..5)`) ou la couleur du joueur, jamais écrites en dur.
