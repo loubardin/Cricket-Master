@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-27';   // à changer avec VERSION dans sw.js
+const APPV='v2-28';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9297,6 +9297,20 @@ html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #xpick .rtinfo button{flex:1;height:38px;border:0;border-radius:99px;background:#fff;color:#141414;font:700 13px V2In,sans-serif}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body,html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) body *:not(input):not(textarea):not(select){-webkit-user-select:none;user-select:none}
 html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtver{position:absolute;right:14px;bottom:4px;font:400 9px V2Mono,monospace;color:#b5ab98}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtsc button{padding:9px 6px;font-size:12.5px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtsh{font:400 10.5px/1.3 V2Mono,monospace;letter-spacing:.03em;color:#8a8274;margin:-2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v2-28 : inspecteur simple, 3 blocs */
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb{background:#fff;border-radius:16px;padding:10px 12px;margin-top:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb header b{font:800 15px V2Br,sans-serif}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb .rtx{margin:0}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb .rtsw{gap:6px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb .sw{width:28px;height:28px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb .rtrg{margin-top:8px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtb .rtrg span{width:74px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtf .rtone.on{background:#141414;color:#fff}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rtf .rtun{flex:0 0 46px}
+html.v2ui:not(#q0):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8):not(#q9) #rtp .rth{margin-bottom:2px}
 `;document.head.appendChild(st)}
 const host=document.createElement('div');host.id='v2host';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
@@ -9825,6 +9839,12 @@ const REG=[
  ['kp','Case (vies, fléchettes)','#killer :is(rect.pkp,rect.pkhp,rect.pkk)',{svg:1}]
 ];
 const RG=Object.fromEntries(REG.map(r=>[r[0],{id:r[0],n:r[1],pick:r[2],...r[3]}]));
+/* familles : « Partout » règle d'un coup le même genre d'élément dans tous les jeux */
+const FAM={carteA:['Cartes du joueur qui joue',['carA','xcA','kA']],carteI:['Cartes des autres joueurs',['carI','xcI','kI']],nom:['Noms des joueurs',['nom','xn','knm']],score:['Scores',['pts','xr']],stat:['MPR et moyennes',['mpr','xs']],
+  pastille:['Pastilles des lancers',['pill','xp']],touche:['Cases à toucher (numéros, pavé)',['num','xk']],touchef:['Numéros fermés',['numf']],rangee:['Rangées',['rang']],rangeef:['Rangées fermées',['rangf']],
+  barre:['Barre Double · Spew · Triple',['barre']],boutons:['Boutons Double / Spew / Triple',['b2','bS','b3']],curseur:['Curseur',['curseur']],ecran:['Fond de l’écran (jeux)',['ecran']],bas:['Barre du bas',['bas']],marq:['Marques',['marq']],cases:['Cases du Killer',['kp']],numj:['Numéros des joueurs (Killer)',['kno']],crn:['Couronne',['crn']],fin:['Finish proposé',['xco']]};
+const famOf=id=>{for(const k in FAM)if(FAM[k][1].includes(id))return k;return id};
+const famLabel=id=>{const f=famOf(id);return FAM[f]?FAM[f][0]:(RG[id]&&RG[id].n)||'ce bloc'};
 /* ---------- repli générique : n'importe quel élément ---------- */
 const STATE=/^(on|act|sel|active|pnf|v2lt|dead|hit|open|show|hide|cur|curR|rot|anim|in|out|pop|flash|set|done|win|lose|vA|sk|pn|p\d+|intk|bctg|lead|boss|hl|busy|lock|off|dis|disabled|focus|hover|v2word|ok|ko|new|now|next|prev|last|first|go|run|play|wait|blink|pulse|glow|shake|bump|wob|t\d+|n\d+|c\d+)$/;
 const segOf=e=>{if(e.id&&!/^v2host$/.test(e.id))return '#'+CSS.escape(e.id);const cl=[...e.classList].filter(c=>!STATE.test(c)&&!/\d{3,}/.test(c)).slice(0,3);return (e instanceof SVGElement?e.tagName:e.tagName.toLowerCase())+cl.map(c=>'.'+CSS.escape(c)).join('')};
@@ -9836,7 +9856,7 @@ function generic(el){const shadow=el.getRootNode()!==document;const segs=[];let 
   if(!RG[id])RG[id]={id,n:lab,pick:sel,shadow,svg:el instanceof SVGElement,gen:1,txt:/^(span|b|i|em|strong|small|a|text|tspan|label)$/i.test(el.tagName)};
   return RG[id]}
 /* ---------- données ---------- */
-const D=()=>{S.rt=S.rt||{t:{},e:{}};S.rt.t=S.rt.t||{};S.rt.e=S.rt.e||{};return S.rt};
+const D=()=>{S.rt=S.rt||{t:{},e:{}};S.rt.t=S.rt.t||{};S.rt.e=S.rt.e||{};S.rt.p=S.rt.p||{};return S.rt};
 let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{store.set(K_S,S)}catch(e){}},250)};
 /* base : les réglages Pop de Loubi deviennent l'apparence de départ (une seule fois) */
 try{if(S.rtBase&&!S.rtBase2){if(S.lays)delete S.lays.kl;S.rtBase2=1;try{store.set(K_S,S);lyApply();lyPlace()}catch(e){}}}catch(e){}
@@ -9897,6 +9917,8 @@ function apply0(){const R=D(),ctx=gameCtx();INL=[];let dcss='',scss='';
   const typ=id=>RG[id]||(id.startsWith('g:')?genFromId(id):null);
   /* ordre : types (registre d'abord, conteneurs avant contenus) puis éléments précis */
   const order=(o)=>Object.keys(o).sort((a,b)=>(REG.findIndex(r=>r[0]===a)+999*(a.startsWith('g:')))-(REG.findIndex(r=>r[0]===b)+999*(b.startsWith('g:'))));
+  /* Partout (le plus faible), puis type dans ce jeu, puis élément */
+  Object.keys(R.p).forEach(f=>{const ids=FAM[f]?FAM[f][1]:[f];ids.forEach(id=>emit(typ(id),R.p[f],false))});
   (ctx==='app'?[ta]:[ta,tc]).forEach(o=>order(o).forEach(id=>emit(typ(id),o[id],false)));
   (ctx==='app'?[ea]:[ea,ec]).forEach(o=>Object.keys(o).forEach(k=>{const id=k.slice(0,k.lastIndexOf('@'));emit(typ(id),o[k],true,k)}));
   if(!stD){stD=document.createElement('style');stD.id='rtSt'}document.body.appendChild(stD);stD.textContent=dcss+(hl&&!hl.shadow?hl.css:'');
@@ -9919,12 +9941,12 @@ const SW=['#141414','#ffffff','#f3eee3','#8a8274','#e63946','#f4a261','#e9c46a',
 const FONTS=()=>{const l=[['V2Br','Bricolage (v2)'],['V2In','Inter (v2)'],['V2Mono','Space Mono (v2)'],['V2Anton','Anton (v2)'],['Fun','Lilita One'],['Lexend','Lexend']];try{FC_LIST.forEach(f=>l.push([f[0],f[0]]))}catch(e){}return l};
 const pan=document.createElement('div');pan.id='rtp';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Retouche');
 document.body.appendChild(pan);
-let cur=null,elRef=null,scope='t',tab='bloc',prop='bg',pos='bottom',undo=[];
+let cur=null,elRef=null,scope='p',tab='bloc',prop='bg',pos='bottom',undo=[];
 const listFor=T=>T.only?PROPS.bloc.concat(PROPS.texte).filter(p=>T.only.includes(p[0])||(p[0]==='xy'&&T.only.includes('x'))):PROPS[tab];
 const ctxOf=T=>T.shadow?'app':(gameCtx());
 const keyOf=()=>{if(!cur||!elRef)return null;const root=cur.shadow?host():document;let els=[];try{els=[...root.querySelectorAll(cur.ix||cur.pick)]}catch(x){}const n=els.indexOf(elRef.closest?((cur.ix&&elRef.closest(cur.ix))||elRef):elRef);return n<0?null:cur.id+'@'+n};
-const bag=(create)=>{const R=D(),c=ctxOf(cur),k=scope==='e'?keyOf():cur.id;if(!k)return null;const L=scope==='e'?R.e:R.t;if(!L[c]){if(!create)return null;L[c]={}}if(!L[c][k]){if(!create)return null;L[c][k]={}}return L[c][k]};
-const clean=()=>{const R=D();['t','e'].forEach(s=>Object.keys(R[s]).forEach(c=>{Object.keys(R[s][c]).forEach(k=>{if(!Object.keys(R[s][c][k]).length)delete R[s][c][k]});if(!Object.keys(R[s][c]).length)delete R[s][c]}))};
+const bag=(create)=>{const R=D();if(scope==='p'){const f=famOf(cur.id);if(!R.p[f]){if(!create)return null;R.p[f]={}}return R.p[f]}const c=ctxOf(cur),k=scope==='e'?keyOf():cur.id;if(!k)return null;const L=scope==='e'?R.e:R.t;if(!L[c]){if(!create)return null;L[c]={}}if(!L[c][k]){if(!create)return null;L[c][k]={}}return L[c][k]};
+const clean=()=>{const R=D();Object.keys(R.p).forEach(f=>{if(!Object.keys(R.p[f]).length)delete R.p[f]});['t','e'].forEach(s=>Object.keys(R[s]).forEach(c=>{Object.keys(R[s][c]).forEach(k=>{if(!Object.keys(R[s][c][k]).length)delete R[s][c][k]});if(!Object.keys(R[s][c]).length)delete R[s][c]}))};
 const snap=()=>{undo.push(JSON.stringify(D()));if(undo.length>60)undo.shift()};
 const setP=(k,v)=>{const b=bag(true);if(!b)return;if(v==null)delete b[k];else b[k]=v;clean();apply();save()};
 const getP=k=>{const b=bag(false);return b?b[k]:undefined};
@@ -9950,31 +9972,29 @@ function ctl(p){const[k,l,ty,mn,mx,st,u]=p;const v=getP(k);
   if(ty==='f'){return `<div class="rtrg big"><select data-k="tf"><option value="">Police de base</option>${FONTS().map(([f,n])=>`<option value="${f}"${v===f?' selected':''}>${n}</option>`).join('')}</select>${reset(v!=null)}</div>`}
   if(ty==='b'){return `<div class="rtrg big"><div class="rtseg"><button data-b="1" class="${v===1?'on':''}">AA</button><button data-b="0" class="${v===0?'on':''}">Aa</button></div>${reset(v!=null)}</div>`}
   return ''}
-function draw(){if(!cur)return;const T=cur,ctx=ctxOf(T),par=parentOf();const list=listFor(T);
-  const set=k=>{const b=bag(false);if(!b)return false;return k==='xy'?(b.x!=null||b.y!=null):k==='ts'?(b.tsw!=null||b.tsc!=null):k==='bd'?(b.bd!=null||b.bw!=null):b[k]!=null};
-  const ek=keyOf();
-  pan.innerHTML=`<div class="rtver">${APPV}${lastErr?' · '+lastErr.slice(0,60):''}</div><div class="rth">${par?`<button class="rtpar" aria-label="Bloc parent">‹ ${par.T.n.replace(/<[^>]*>/g,'')}</button>`:''}<div class="rtn"><small>${GAMES[ctx]}</small>${T.n}</div><button class="rtpos" aria-label="Haut ou bas">${pan.classList.contains('top')?'↓':'↑'}</button><button class="rtcl" aria-label="Fermer">×</button></div>
-  <div class="rtsc"><button data-s="t" class="${scope==='t'?'on':''}">Tous · ${ctx==='app'?'Appli':GAMES[ctx]}</button><button data-s="e" class="${scope==='e'?'on':''}"${ek?'':' disabled'}>Cet élément</button></div>
-  <div class="rttb">${T.only?'':`<button data-t="bloc" class="${tab==='bloc'?'on':''}">Bloc</button><button data-t="texte" class="${tab==='texte'?'on':''}">Texte</button><i></i>`}${list.map(p=>`<button data-p="${p[0]}" class="${prop===p[0]?'on':''}${set(p[0])?' set':''}">${p[1]}</button>`).join('')}</div>
-  <div class="rtc">${ctl(list.find(p=>p[0]===prop)||list[0])}</div>
-  <div class="rtf"><button class="rtun"${undo.length?'':' disabled'}>↶ Annuler</button><button class="rtdf">Défaut ${scope==='e'?'(élément)':'(tous)'}</button><button class="rtmore">⋯ Tout</button></div>
-  <div class="rtmenu" hidden><button data-a="copy">Copier mes réglages</button><button data-a="paste">Coller des réglages</button><button data-a="reset">Tout réinitialiser</button></div>`;
+/* inspecteur simple : 3 blocs (Fond, Contour, Texte) + « Plus » */
+let more=false;
+function draw(){if(!cur)return;const T=cur,ok=k=>!T.only||T.only.includes(k);const g=k=>getP(k);const ek=keyOf();
+  const sws=(k,extra)=>`<div class="rtsw">${SW.map(c=>`<button class="sw${g(k)===c?' on':''}" data-c="${c}" data-k="${k}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<label class="sw cu${g(k)&&!SW.includes(g(k))?' on':''}" style="--c:${g(k)&&!SW.includes(g(k))?g(k):'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" data-k="${k}" value="${g(k)&&g(k)!=='transparent'?g(k):(curVal(k==='tsc'?'tc':k)||'#888888')}"></label>${extra||''}</div>`;
+  const rg=(k,lab,mn,mx,st,def,u)=>{const v=g(k);return `<div class="rtrg"><span>${lab}</span><input type="range" min="${mn}" max="${mx}" step="${st}" data-k="${k}" value="${v!=null?v:def}"><b>${v!=null?(+v).toFixed(st<1?(st<.1?2:1):0)+u:'–'}</b></div>`};
+  const blk=(id,title,keys,body)=>{const set=keys.some(k=>g(k)!=null);return `<section class="rtb"><header><b>${title}</b>${set?`<button class="rtx" data-r="${keys.join(',')}">effacer</button>`:''}</header>${body}</section>`};
+  let h=`<div class="rtver">${APPV}${lastErr?' · '+lastErr.slice(0,60):''}</div><div class="rth"><div class="rtn"><small>${scope==='e'?'Seulement celui-ci':'Partout dans l’appli'}</small>${scope==='e'?T.n:famLabel(T.id)}</div><button class="rtpos" aria-label="Haut ou bas">${pan.classList.contains('top')?'↓':'↑'}</button><button class="rtcl" aria-label="Fermer">×</button></div>`;
+  if(ok('bg'))h+=blk('f','Fond',['bg'],sws('bg',`<button class="sw tr${g('bg')==='transparent'?' on':''}" data-c="transparent" data-k="bg" aria-label="Transparent"></button>`));
+  if(ok('bd'))h+=blk('c','Contour',['bd','bw'],sws('bd')+rg('bw','Épaisseur',0,10,.5,T.svg?0:2,''));
+  if(ok('tc'))h+=blk('t','Texte',['tc','fs','tf'],sws('tc')+rg('fs','Taille',.4,3,.05,1,'×')+`<div class="rtrg"><span>Police</span><select data-k="tf"><option value="">D’origine</option>${FONTS().map(([f,n])=>`<option value="${f}"${g('tf')===f?' selected':''}>${n}</option>`).join('')}</select></div>`);
+  if(more){h+=`<section class="rtb"><header><b>Plus</b></header>${ok('br')?rg('br','Arrondi',0,80,1,0,'px'):''}${rg('z','Taille du bloc',.4,2.5,.01,1,'×')}${rg('x','Gauche ↔ droite',-120,120,1,0,'px')}${rg('y','Haut ↕ bas',-120,120,1,0,'px')}${rg('op','Opacité',0,1,.05,1,'')}${ok('tc')?rg('tw','Graisse',100,900,100,400,'')+rg('tsw','Contour du texte',0,6,.5,0,'px'):''}</section>`}
+  h+=`<div class="rtf"><button class="rtone${scope==='e'?' on':''}"${ek?'':' disabled'}>${scope==='e'?'✓ ':''}Seulement celui-ci</button><button class="rtmo">${more?'Moins':'Plus…'}</button><button class="rtun"${undo.length?'':' disabled'} aria-label="Annuler">↶</button></div>`;
+  pan.innerHTML=h;
   const q=s=>pan.querySelector(s),qa=s=>pan.querySelectorAll(s);
   q('.rtcl').onclick=close;q('.rtpos').onclick=()=>{pos=pan.classList.contains('top')?'bottom':'top';place();draw()};
-  if(par)q('.rtpar').onclick=()=>open(par.T,par.el);
-  qa('.rtsc button').forEach(b=>b.onclick=()=>{if(b.disabled)return;scope=b.dataset.s;draw();highlight()});
-  qa('.rttb [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;prop=PROPS[tab][0][0];draw()});
-  qa('.rttb [data-p]').forEach(b=>b.onclick=()=>{prop=b.dataset.p;draw()});
-  qa('.sw[data-c]').forEach(b=>b.onclick=()=>{snap();setP(b.dataset.k,b.dataset.c);if(b.dataset.k==='bd'&&getP('bw')==null)setP('bw',2);if(b.dataset.k==='tsc'&&getP('tsw')==null)setP('tsw',1.5);draw()});
-  qa('input[type=color]').forEach(i=>{let s=0;i.oninput=()=>{if(!s){snap();s=1}setP(i.dataset.k,i.value);if(i.dataset.k==='bd'&&getP('bw')==null)setP('bw',2);if(i.dataset.k==='tsc'&&getP('tsw')==null)setP('tsw',1.5)};i.onchange=()=>draw()});
+  q('.rtone').onclick=()=>{scope=scope==='e'?'p':'e';draw();highlight()};
+  q('.rtmo').onclick=()=>{more=!more;draw()};
+  qa('.sw[data-c]').forEach(b=>b.onclick=()=>{snap();setP(b.dataset.k,b.dataset.c);if(b.dataset.k==='bd'&&getP('bw')==null)setP('bw',T.svg?4:2.5);draw()});
+  qa('input[type=color]').forEach(i=>{let s=0;i.oninput=()=>{if(!s){snap();s=1}setP(i.dataset.k,i.value);if(i.dataset.k==='bd'&&getP('bw')==null)setP('bw',T.svg?4:2.5)};i.onchange=()=>draw()});
   qa('input[type=range]').forEach(i=>{let s=0;i.oninput=()=>{if(!s){snap();s=1}setP(i.dataset.k,+i.value);const b=i.parentElement.querySelector('b');if(b)b.textContent=i.value};i.onchange=()=>draw()});
   qa('select').forEach(sl=>sl.onchange=()=>{snap();setP('tf',sl.value||null);draw()});
-  qa('.rtseg [data-b]').forEach(b=>b.onclick=()=>{snap();setP('tu',+b.dataset.b);draw()});
   qa('.rtx').forEach(b=>b.onclick=()=>{snap();b.dataset.r.split(',').forEach(k=>setP(k,null));draw()});
-  q('.rtun').onclick=()=>{const s=undo.pop();if(!s)return;S.rt=JSON.parse(s);apply();save();draw()};
-  q('.rtdf').onclick=()=>{const R=D(),c=ctxOf(cur),k=scope==='e'?ek:cur.id;const L=scope==='e'?R.e:R.t;if(L[c]&&L[c][k]){snap();delete L[c][k];clean();apply();save();draw()}};
-  q('.rtmore').onclick=()=>{const m=q('.rtmenu');m.hidden=!m.hidden};
-  qa('.rtmenu [data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a))}
+  q('.rtun').onclick=()=>{const s=undo.pop();if(!s)return;S.rt=JSON.parse(s);apply();save();draw()}}
 function exportTxt(){const L=Object.assign({},S.lay||{});['v3','v4','v5','v6','v7','v8','v9'].forEach(k=>delete L[k]);return 'Réglages Pop '+APPV+' : '+JSON.stringify({communs:L,jeux:S.lays||{},fN:S.fN||null,fT:S.fT||null,retouche:D()})}
 function importTxt(t){const j=JSON.parse(t.slice(t.indexOf('{')));if(j.communs)S.lay=Object.assign({v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1},j.communs);if(j.jeux)S.lays=j.jeux;if('fN' in j)S.fN=j.fN||undefined;if('fT' in j)S.fT=j.fT||undefined;if(j.retouche)S.rt=j.retouche;
   try{store.set(K_S,S);lyApply();lyPlace();fcApply();fcRefit()}catch(e){}apply()}
@@ -9982,7 +10002,7 @@ function toast(m){try{mkToast('',m,1600)}catch(e){}}
 function act(a){if(a==='copy'){const t=exportTxt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Réglages copiés')).catch(()=>{try{prompt('Copie ce texte :',t)}catch(e){}})}
   if(a==='paste'){const go=t=>{try{snap();importTxt(t);toast('Réglages appliqués');draw()}catch(e){toast('Texte de réglages illisible')}};
     (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(go).catch(()=>{const t=prompt('Colle tes réglages :');if(t)go(t)})}
-  if(a==='reset'){snap();S.rt={t:{},e:{}};apply();save();draw();toast('Retouches effacées (annulable)')}}
+  if(a==='reset'){snap();S.rt={t:{},e:{},p:{}};apply();save();draw();toast('Retouches effacées (annulable)')}}
 /* ---------- appui long, partout ---------- */
 function pickT(el,noGen){for(let e=el;e&&e.nodeType===1;e=e.parentElement){if(e.id==='rtp'||e.id==='v2host')break;
     for(const r of REG){const T=RG[r[0]];if(T.shadow)continue;let m=false;try{m=e.matches(T.pick)}catch(x){}if(m)return{T,el:e}}}
@@ -9993,7 +10013,7 @@ let lpT=0,lpX=0,lpY=0,lpAt=0,lpTarget=null,lpUp=0;
 const down=e=>{if(e.button>0)return;const path=e.composedPath();if(path.some(n=>n&&n.id==='rtp'))return;lpAt=0;lpUp=0;const t=path.find(n=>n&&n.nodeType===1);if(!t)return;
   lpX=e.clientX;lpY=e.clientY;lpTarget=t;clearTimeout(lpT);lpT=setTimeout(()=>{lpAt=performance.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
     const shadowEl=t.getRootNode()!==document;let r;if(shadowEl){let e2=t;if(e2 instanceof SVGElement&&e2.tagName!=='svg')e2=e2.closest('g')||e2;r={T:generic(e2),el:e2}}else r=pickT(t);
-    if(r){scope='t';open(r.T,r.el)}},520)};
+    if(r){scope='p';open(r.T,r.el)}},520)};
 const cancel=()=>clearTimeout(lpT);
 addEventListener('pointerdown',down,true);
 addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)cancel()},true);
