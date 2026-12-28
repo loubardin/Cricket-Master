@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-24';   // à changer avec VERSION dans sw.js
+const APPV='v2-25';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9987,8 +9987,8 @@ function pickT(el,noGen){for(let e=el;e&&e.nodeType===1;e=e.parentElement){if(e.
   if(noGen)return null;
   let e=el;if(e instanceof SVGElement&&e.tagName!=='svg'){const g=e.closest('g')||e;e=g}
   return{T:generic(e),el:e}}
-let lpT=0,lpX=0,lpY=0,lpAt=0,lpTarget=null;
-const down=e=>{if(e.button>0)return;const path=e.composedPath();if(path.some(n=>n&&n.id==='rtp'))return;const t=path.find(n=>n&&n.nodeType===1);if(!t)return;
+let lpT=0,lpX=0,lpY=0,lpAt=0,lpTarget=null,lpUp=0;
+const down=e=>{if(e.button>0)return;const path=e.composedPath();if(path.some(n=>n&&n.id==='rtp'))return;lpAt=0;lpUp=0;const t=path.find(n=>n&&n.nodeType===1);if(!t)return;
   lpX=e.clientX;lpY=e.clientY;lpTarget=t;clearTimeout(lpT);lpT=setTimeout(()=>{lpAt=performance.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
     const shadowEl=t.getRootNode()!==document;let r;if(shadowEl){let e2=t;if(e2 instanceof SVGElement&&e2.tagName!=='svg')e2=e2.closest('g')||e2;r={T:generic(e2),el:e2}}else r=pickT(t);
     if(r){scope='t';open(r.T,r.el)}},520)};
@@ -9996,8 +9996,10 @@ const cancel=()=>clearTimeout(lpT);
 addEventListener('pointerdown',down,true);
 addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)cancel()},true);
 ['pointerup','pointercancel','scroll'].forEach(t=>addEventListener(t,cancel,true));
-const blk=e=>{if(lpAt&&performance.now()-lpAt<1200){const p=e.composedPath();if(p.some(n=>n&&n.id==='rtp'))return;e.stopImmediatePropagation();e.preventDefault();if(e.type==='click')lpAt=0}};
-['click','mouseup','touchend'].forEach(t=>addEventListener(t,blk,{capture:true,passive:false}));
+addEventListener('pointerup',()=>{if(lpAt&&!lpUp)lpUp=performance.now()},true);
+/* après un appui long : on bloque le clic qui suit le relâchement, quelle que soit la durée de l'appui */
+const blk=e=>{if(lpAt&&(!lpUp||performance.now()-lpUp<800)){const p=e.composedPath();if(p.some(n=>n&&n.id==='rtp'))return;e.stopImmediatePropagation();e.preventDefault();if(e.type==='click')lpAt=0}};
+['click','mouseup','mousedown','touchend','pointerup'].forEach(t=>addEventListener(t,blk,{capture:true,passive:false}));
 addEventListener('contextmenu',e=>{e.preventDefault()},true);
 addEventListener('resize',place);
 window.RT={open:(sel)=>{const e=document.querySelector(sel);if(e){const r=pickT(e);open(r.T,r.el)}},apply,exportTxt,importTxt,act};
