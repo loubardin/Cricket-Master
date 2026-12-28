@@ -7697,7 +7697,7 @@ $('grid').addEventListener('click',e=>{if(!BARC)return;e.stopImmediatePropagatio
 /* ===== thème : 3 réglages de couleur (fond, contours et textes, bulles) ===== */
 /* thème unique (Bulle d'origine) : on efface les anciens réglages de couleurs et de style */
 if(S.th||S.style||S.pfT||S.pfN||S.pst){['th','style','pfT','pfN','pst'].forEach(k=>delete S[k]);try{store.set(K_S,S)}catch(e){}}
-const APPV='v2-25';   // à changer avec VERSION dans sw.js
+const APPV='v2-26';   // à changer avec VERSION dans sw.js
 ['--m-bg','--m-card','--m-line','--m-strongtx','--btx','--accent','--acc-rgb','--m-home','--ui-bg','--page','--m-cell','--ink','--m-ink','--m-strong','--mute','--m-sub'].forEach(k=>document.documentElement.style.removeProperty(k));
 try{colApply()}catch(e){}   // couleurs choisies : rétablies à chaque ouverture
 $('skinT').addEventListener('click',e=>{e.stopPropagation();haptic();SFX.ui();
@@ -9866,6 +9866,7 @@ function rules(T,P,pre,isEl,key){const out=[];const base=isEl?T.pick:T.pick;
       const pm=posMode[T.id];mk(ap,pm==='abs'?`margin-left:${x}px!important;margin-top:${y}px!important`:pm==='rel'?`translate:${x}px ${y}px!important`:`position:relative!important;left:${x}px!important;top:${y}px!important`);return}
     /* texte */
     const tparts=T.t?T.t:[''];const all=T.svg?tparts:tparts.flatMap(p=>[p,(p.includes('::')?null:p+' *')]).filter(x=>x!==null);
+    if(k==='fs'){all.forEach(p=>{if(!p.includes('::'))mk(p,`--rt-fs:${v}`)});return}
     if(k==='tc'){all.forEach(p=>mk(p,T.svg?`fill:${v}!important`:`color:${v}!important;-webkit-text-fill-color:${v}!important`));return}
     if(k==='tf'){try{fcEnsure(v)}catch(e){}all.forEach(p=>mk(p,`font-family:"${v}",system-ui,sans-serif!important`));return}
     if(k==='tw'){all.forEach(p=>mk(p,`font-weight:${v}!important;font-variation-settings:"wght" ${v}!important`));return}
@@ -9882,8 +9883,8 @@ function inline(){const nx=new Map();
     try{base=[...root.querySelectorAll(isEl?`[data-rt~="${key}"]`:T.pick)];if(isEl)base=base.filter(e=>{try{return e.matches(T.pick)}catch(x){return true}})}catch(x){return}
     const els=[];base.forEach(e=>{if(!part)els.push(e);else{try{const q=part[0]==='>'?':scope'+part:part.trim();e.querySelectorAll(q).forEach(c=>els.push(c))}catch(x){}}});
     const decls=css.split(';').map(d=>d.trim()).filter(Boolean).map(d=>{const i=d.indexOf(':');return[d.slice(0,i).trim(),d.slice(i+1).replace(/!important\s*$/,'').trim()]}).filter(([k])=>k&&!NOINL.test(k)).map(([k,v])=>[k==='background'?'background-color':k==='outline'?'outline':k,v]);
-    els.forEach(e=>{if(!e.style)return;let m=nx.get(e);if(!m){m=new Map();nx.set(e,m)}decls.forEach(([k,v])=>m.set(k,v))})});
-  STY.forEach((m,e)=>{m.forEach((v,k)=>{const n=nx.get(e);if(n&&n.has(k))return;const o=e._rtO&&e._rtO[k];if(o&&o[0])e.style.setProperty(k,o[0],o[1]);else e.style.removeProperty(k);if(e._rtO)delete e._rtO[k]})});
+    els.forEach(e=>{if(!e.style)return;let m=nx.get(e);if(!m){m=new Map();nx.set(e,m)}decls.forEach(([k,v])=>{if(k==='--rt-fs'){/* taille du texte : relative à la taille d'origine de chaque élément */const own=e._rtO&&('font-size' in e._rtO);const b=own&&e._rtFsB?e._rtFsB:parseFloat(getComputedStyle(e).fontSize)||16;e._rtFsB=b;m.set('font-size',(b*+v).toFixed(2)+'px');return}m.set(k,v)})})});
+  STY.forEach((m,e)=>{m.forEach((v,k)=>{const n=nx.get(e);if(n&&n.has(k))return;const o=e._rtO&&e._rtO[k];if(o&&o[0])e.style.setProperty(k,o[0],o[1]);else e.style.removeProperty(k);if(e._rtO)delete e._rtO[k];if(k==='font-size')delete e._rtFsB})});
   nx.forEach((m,e)=>{e._rtO=e._rtO||{};m.forEach((v,k)=>{if(!(k in e._rtO))e._rtO[k]=[e.style.getPropertyValue(k),e.style.getPropertyPriority(k)];if(e.style.getPropertyValue(k)!==v||e.style.getPropertyPriority(k)!=='important')e.style.setProperty(k,v,'important')})});
   STY=nx}
 let lastErr='';function apply(){try{apply0()}catch(e){lastErr=String(e&&e.message||e);console.error('retouche',e);try{mkToast('','Retouche : '+lastErr.slice(0,80),3000)}catch(x){}}}
@@ -9911,8 +9912,8 @@ let q=0;const sch=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;const c=gameCtx();
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 setTimeout(()=>{const h=host();if(h)new MutationObserver(sch).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})},0);
 /* ---------- inspecteur ---------- */
-const PROPS={bloc:[['bg','Fond','c'],['bd','Contour','cw'],['br','Arrondi','r',0,80,1,'px'],['z','Taille','r',.4,2.5,.01,'×'],['xy','Position','xy'],['op','Opacité','r',0,1,.05,'']],
-  texte:[['tc','Couleur','c'],['tf','Police','f'],['tw','Graisse','r',100,900,100,''],['ts','Contour du texte','tw'],['ls','Espacement','r',-.1,.5,.01,'em'],['tu','Majuscules','b']]};
+const PROPS={bloc:[['bg','Fond','c'],['bd','Contour','cw'],['br','Arrondi','r',0,80,1,'px'],['z','Taille du bloc','r',.4,2.5,.01,'×'],['xy','Position','xy'],['op','Opacité','r',0,1,.05,'']],
+  texte:[['fs','Taille du texte','r',.4,3,.05,'×'],['tc','Couleur','c'],['tf','Police','f'],['tw','Graisse','r',100,900,100,''],['ts','Contour du texte','tw'],['ls','Espacement','r',-.1,.5,.01,'em'],['tu','Majuscules','b']]};
 const SW=['#141414','#ffffff','#f3eee3','#8a8274','#e63946','#f4a261','#e9c46a','#2a9d8f','#264653','#3a86ff','#8338ec','#ff006e'];
 const FONTS=()=>{const l=[['V2Br','Bricolage (v2)'],['V2In','Inter (v2)'],['V2Mono','Space Mono (v2)'],['V2Anton','Anton (v2)'],['Fun','Lilita One'],['Lexend','Lexend']];try{FC_LIST.forEach(f=>l.push([f[0],f[0]]))}catch(e){}return l};
 const pan=document.createElement('div');pan.id='rtp';pan.setAttribute('role','dialog');pan.setAttribute('aria-label','Retouche');
