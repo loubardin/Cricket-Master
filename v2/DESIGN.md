@@ -83,3 +83,6 @@ Les proportions des tableaux sont fixes (largeur des colonnes, hauteur des rang�
 - Passage d'une page à l'autre : `dive()`, la couleur touchée remplit l'écran depuis le doigt.
 - Chaque toucher plante une croix ; dans le vide, elle tombe avec le son de spew.
 - Couleurs : toujours prises dans la palette (`gc(0..5)`) ou la couleur du joueur, jamais écrites en dur.
+- Accueil vers jeux : chaque bulle devient une autre bulle (table `PM`), en courbe et en changeant de couleur. Pas d'onde plein écran.
+- Grosses bulles : deux petits cercles clairs au centre, comme la Bulle d'une cible.
+- Réglages et règles : fonction `opt()`. Toutes les options restent visibles, le choix en grand sur sa bulle, les autres en petit et grisées.
