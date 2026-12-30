@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Casino">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Casino"><meta name="theme-color" content="#c9c4bd">
 <meta name="robots" content="noindex"><title>Cricket Master – Casino</title>
 <link rel="apple-touch-icon" href="casino-180.png"><link rel="icon" href="casino-180.png"><link rel="manifest" href="casino.webmanifest">
 <style>
@@ -12,7 +12,7 @@
 
 :root{color-scheme:light;--pied:#2b211b;--mur:#b9b2ac}:root.nuit{--pied:#efe6d2;--mur:#0f0c11}#s,#s svg{transition:stroke .3s,color .3s}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--mur);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{height:100%}body{height:100%;overflow:hidden;background:var(--mur);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #s{position:fixed;width:393px;height:852px;transform-origin:0 0;pointer-events:none}
 #s>*{position:absolute}
@@ -753,7 +753,7 @@ for(const b of S.querySelectorAll('.k')){const z=()=>S.getBoundingClientRect(),X
  b.addEventListener('click',()=>{wakeA();if(H.mv){H.mv=false;return}const m=+b.dataset.m;if(m){mult=mult===m?1:m;H.tx=pos();clack(.6)}else if(mult>1){const l=G.d[G.cur],k=Math.min(mult,3-(l.length>2?0:l.length));mult=1;H.tx=pos();serie(k)}else fire(0)})}
 let SER=0;function serie(k){const id=++SER;fire(0);BT.serie=1;for(let i=1;i<k;i++)setTimeout(()=>{if(id===SER&&G.win===null)throwIt(0,1)},i*150)}
 function reset(back){SER++;setTimeout(()=>{const l=G.d[G.cur],n=l.length<3?l.filter(d=>d==='S').length:0;FE.b=n;if(n<BT.n){if(n)BT.n=n;else BT.fin=1;shown=0}});if(later){clearTimeout(later);later=0}for(const r of row){r.cb=null;r.hk=9}G=play();mult=1;H.tx=pos();marks();score(true);panel(G.cur);swap(G.cur);clack(.7)}
-function fondClair(b,net){FD.b=b?1:0;if(net)FD.v=FD.b;document.documentElement.classList.toggle('nuit',!b);try{localStorage.setItem('cricket-fond',b?'clair':'sombre')}catch{}}
+function fondClair(b,net){FD.b=b?1:0;if(net)FD.v=FD.b;document.documentElement.classList.toggle('nuit',!b);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b?'#c9c4bd':'#17111b'}try{localStorage.setItem('cricket-fond',b?'clair':'sombre')}catch{}}
 try{if(localStorage.getItem('cricket-fond')==='sombre')fondClair(false,true)}catch{}
 document.getElementById('fd').addEventListener('click',()=>{wakeA();fondClair(!FD.b);clack(.5)});
 document.getElementById('un').addEventListener('click',()=>{wakeA();log.pop();reset(true);sauve()});
@@ -766,8 +766,12 @@ const aim=e=>{if(ECR==='partie'&&SCR.max)return;L.free=false;L.tx=Math.max(-1,Ma
 c.addEventListener('pointerdown',e=>{on=true;aim(e);try{c.setPointerCapture(e.pointerId)}catch{}});c.addEventListener('pointermove',e=>on&&aim(e));for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{on=false;setTimeout(()=>{if(!on)L.free=true},2500)});
 /* ---- mécanique ---- */
 let QUA=2.1,lent=0,bouge=false,ancien=false;
-function size(){const W=innerWidth,Hh=innerHeight;if(!W||!Hh)return;const cs=getComputedStyle(document.getElementById('sa')),ht=Math.max(0,parseFloat(cs.paddingTop)-5)||0,ba=Math.min(8,parseFloat(cs.paddingBottom)||0),z=Math.min(W/393,(Hh-ht-ba)/846),D=Math.min(devicePixelRatio||1,3,Math.sqrt(QUA*1e6/(W*Hh))),l=(W-393*z)/2,t=ht+(Hh-ht-ba-852*z)/2;
+/* écran d'accueil iPhone : la page peut commencer sous l'heure et se croire plus courte que l'écran */
+const POSE=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+function size(){const W=innerWidth;if(!W||!innerHeight)return;const cs=getComputedStyle(document.getElementById('sa')),pt=parseFloat(cs.paddingTop)||0,haut=screen.height,sous=POSE()&&haut>W&&W>300&&W<500,plein=sous&&!!document.querySelector('meta[content=black-translucent]'),Hh=plein?haut:innerHeight,sa=pt||(plein?haut>800?59:20:0),ht=sa?sa+2:0,ba=Math.min(12,parseFloat(cs.paddingBottom)||0),z=Math.min(W/393,(Hh-ht-ba)/846);TAILLE=[W,innerHeight,pt,ba].join();document.documentElement.style.height=c.style.height=Hh+'px';const D=Math.min(devicePixelRatio||1,3,Math.sqrt(QUA*1e6/(W*Hh))),l=(W-393*z)/2,t=ht+(Hh-ht-ba-852*z)/2;
  MN.style.cssText=S.style.cssText=`left:${l}px;top:${t}px;transform:scale(${z})`;c.width=Math.round(W*D);c.height=Math.round(Hh*D);K=z*D;ox=l*D;oy=t*D;gl.viewport(0,0,c.width,c.height);fond()}
+/* l'iPhone donne parfois ses marges un peu après l'ouverture */
+let TAILLE='';function revoir(){const q=getComputedStyle(document.getElementById('sa'));if([innerWidth,innerHeight,parseFloat(q.paddingTop)||0,Math.min(12,parseFloat(q.paddingBottom)||0)].join()!==TAILLE)size()}
 /* le velours ne bouge pas : on le dessine une fois et on le garde */
 let PG,vel;function fond(){gl.useProgram(PG);if(!vel)vel=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,vel);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);
  gl.uniform1i(U.V,1);gl.uniform2f(U.R,c.width,c.height);gl.uniform2f(U.O,ox,oy);gl.uniform1f(U.K,K);gl.uniform1f(U.VX,ox);gl.uniform1f(U.MO,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,c.width,c.height,0);
@@ -807,7 +811,7 @@ function frame(t){const reel=t-last,dt=Math.min(reel/1000,.034);last=t;if(bouge&
  requestAnimationFrame(frame)}
 c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>{if(init()){size();panel(CA.g)}});
 couleurs();{const p=lire('cm.neuf.partie',null);if(p&&p.xg&&JEUX[p.xg.j]){XG=p.xg;ST=calc(XG);JEU=CLE.indexOf(XG.j);if(ST.win!==null)XG=null}else if(p&&p.log&&p.log.length&&p.duo){UN=p.duo.map(u=>u.name?u:{name:u,members:null});couleurs();Object.assign(RG,p.rg);START=p.start;MAN[0]=p.man[0];MAN[1]=p.man[1];GID=p.id;GT0=p.t0;log=p.log}}
-if(init()){G=play();if(G.win!==null){log=[];G=play()}CA.x=CA.b=CA.a0=CA.g=LS.x=LS.a0=SW.a=G.cur;row.forEach(r=>r.a=G.cur);CA.on=1;marks();row.forEach(r=>{r.na=[...r.n];r.xh=[0,0]});score();LB[G.cur]=1;NV.forEach((n,p)=>n.x=G.s[p]);panel(G.cur);size();addEventListener('resize',size);OBJ=[];pose(true);requestAnimationFrame(t=>{last=t;frame(t)});
+if(init()){G=play();if(G.win!==null){log=[];G=play()}CA.x=CA.b=CA.a0=CA.g=LS.x=LS.a0=SW.a=G.cur;row.forEach(r=>r.a=G.cur);CA.on=1;marks();row.forEach(r=>{r.na=[...r.n];r.xh=[0,0]});score();LB[G.cur]=1;NV.forEach((n,p)=>n.x=G.s[p]);panel(G.cur);size();addEventListener('resize',size);for(const d of[120,400,1000,2500])setTimeout(revoir,d);addEventListener('pageshow',revoir);document.addEventListener('visibilitychange',()=>setTimeout(revoir,150));OBJ=[];pose(true);requestAnimationFrame(t=>{last=t;frame(t)});
  if(document.fonts)Promise.all([document.fonts.load('800 50px Lexend'),document.fonts.load('50px "Alfa Slab One"')]).then(()=>{baked=[];statics();row.forEach((r,i)=>[0,1].forEach(p=>r.xv[p]&&bake(36+i+7*p,'+'+r.xv[p],26)));panel(CA.g);mbaked=[];LIG.clear();if(ECR!=='jeu')pose(true)}).catch(()=>{})}
 }
 </script>
